@@ -4,15 +4,23 @@
 楔形对角切入，无圆角、无渐变、无阴影、无半透明。
 
 注入方式与终末地主题同构（L2 注入式）：不改 dashboard 的 JS 构建产物、
-不改资产文件名，只往 dist/index.html 注入一段受控样式块，
-以及 <html> 上的两个分支属性。dashboard 升级后重新注入即可。
+不改资产文件名，只往 dist/index.html 注入一段受控样式块、一段脚本，
+以及 <html> 上的三个分支属性。dashboard 升级后重新注入即可。
 
-本主题刻意只注入两样东西（一个 <style> + 两个属性），不注入脚本、
-不往 dist 里拷字体文件 —— 注入物越少，卸载时越不可能留垃圾。
-字体用系统自带的超粗无衬线（见 et_variants._HEAVY）。
+## 0.2.0：从「覆盖现代风格」改为「第四种可选风格」
+
+0.1.x 用排除法门控（只要不是千禧/未来复古就套皮肤），现代风格下必然全量
+覆盖，用户没得选。0.2.0 起改成白名单法：
+
+- 全部样式挂在 `html[data-cv-theme='on']` 下，未选中时一条规则都不匹配；
+- 注入的 `theme/cv-theme.js` 在「设置 → 外观 → 界面风格」卡片组里追加
+  第四张卡（构成主义），选中态存 localStorage 键 `cv-theme.style-active`；
+- 选中时把服务端 `webui_style` 切成 0（现代）当骨架，切走时自动让位。
+
+宿主把界面风格硬编码成三档（RU={modern:0,"future-retro":1,millennium:2}），
+没有给插件留注册接口，所以只能靠脚本 append 卡片 —— hyperos4-theme 同法。
 
 五个外观开关在 WebUI 插件配置页调整，热更新即时重注入。
-官方风格让位：millennium / future-retro 下全部规则失效，切回现代即时恢复。
 """
 
 import logging
@@ -42,26 +50,38 @@ assert _PLUGIN_DEFAULTS["config_version"] == EXPECTED_CONFIG_VERSION, \
 logger = logging.getLogger(__name__)
 
 STYLE_ID = "constructivist-theme-style"
+SCRIPT_ID = "constructivist-theme-script"
 STYLE_RE = re.compile(rf"\n?<style id=\"{STYLE_ID}\"[^>]*>.*?</style>", re.S)
-# <html> 上的分支属性，卸载/停用时逐个摘除
-HTML_ATTR_RE = re.compile(r"\s+data-cv-(?:wedge|motion)=\"[^\"]*\"")
+SCRIPT_RE = re.compile(rf"\n?<script id=\"{SCRIPT_ID}\"[^>]*>.*?</script>", re.S)
+# <html> 上的分支属性，卸载/停用时逐个摘除。
+# data-cv-theme 是 0.2.0 的选中标记，旧版可能残留 data-cv-wedge/motion，一并清理。
+HTML_ATTR_RE = re.compile(r"\s+data-cv-(?:theme|wedge|motion)=\"[^\"]*\"")
 HTML_TAG_RE = re.compile(r"<html\b[^>]*>", re.I)
 
 ASSET_DIR = Path(__file__).parent / "theme"
 CSS_PARTS_DIR = ASSET_DIR / "parts"
+SCRIPT_FILE = ASSET_DIR / "cv-theme.js"
 
 
 def load_theme_css() -> str:
     """按文件名顺序拼接 theme/parts/*.css。
 
-    拆成 00-shell / 10-controls / 20-board / 30-type 四节，
-    拼接结果就是完整的主题样式表。
+    拆成 00-shell / 10-controls / 15-chamfer / 20-board / 30-type / 40-construct
+    六节，拼接结果就是完整的主题样式表。
     """
     return "".join(p.read_text(encoding="utf-8") for p in sorted(CSS_PARTS_DIR.glob("*.css")))
 
 
+def load_theme_js() -> str:
+    """读取插卡脚本。缺失时返回空串，主题退化为「只能在配置页开关」。"""
+    if not SCRIPT_FILE.is_file():
+        logger.warning("[constructivist-theme] 找不到 %s，跳过脚本注入", SCRIPT_FILE)
+        return ""
+    return SCRIPT_FILE.read_text(encoding="utf-8")
+
+
 class ConstructivistThemePlugin(MaiBotPlugin):
-    """管理 index.html 里的构成主义样式块与分支属性。"""
+    """管理 index.html 里的构成主义样式块、脚本与分支属性。"""
 
     config_model: ClassVar[type[PluginConfigBase] | None] = ConstructivistThemeConfig
 
@@ -89,10 +109,10 @@ class ConstructivistThemePlugin(MaiBotPlugin):
         return resolve(ap.accent, ap.paper, ap.density)
 
     def _build_style(self, variant: dict, wedge: str, motion: str) -> str:
-        """样式块 = 变量 preamble + 主题样式表，全部经官方风格让位门控。"""
+        """样式块 = 变量 preamble + 主题样式表，全部经「已选中」门控。"""
         css = load_theme_css()
         if wedge == "off":
-            # 关掉红楔构图：把 00-shell 里那三片构成元素压平
+            # 关掉红楔构图：把构成元素压平
             css += (
                 "\nhtml[data-cv-wedge='off'] [data-observation-shell='true']::before,"
                 "html[data-cv-wedge='off'] [data-observation-shell='true']::after{"
@@ -109,8 +129,9 @@ class ConstructivistThemePlugin(MaiBotPlugin):
 
     @staticmethod
     def _strip_injections(html: str) -> str:
-        """摘掉本插件的全部注入：style 块 + html 分支属性。"""
+        """摘掉本插件的全部注入：style 块 + script 块 + html 分支属性。"""
         html = STYLE_RE.sub("", html)
+        html = SCRIPT_RE.sub("", html)
         m = HTML_TAG_RE.search(html)
         if m:
             tag = HTML_ATTR_RE.sub("", m.group(0))
@@ -156,7 +177,14 @@ class ConstructivistThemePlugin(MaiBotPlugin):
             f'\n<style id="{STYLE_ID}" data-plugin="github.ShuangziG.constructivist-theme">\n'
             f"{self._build_style(variant, ap.wedge, ap.motion)}</style>"
         )
-        updated = html_without.replace("</head>", f"{style_tag}</head>", 1)
+        script_src = load_theme_js()
+        script_tag = (
+            f'\n<script id="{SCRIPT_ID}" data-plugin="github.ShuangziG.constructivist-theme">\n'
+            f"{script_src}</script>"
+            if script_src
+            else ""
+        )
+        updated = html_without.replace("</head>", f"{style_tag}{script_tag}</head>", 1)
         updated = self._set_html_attrs(updated, variant_attrs(ap.wedge, ap.motion))
 
         if updated == html:
@@ -164,8 +192,9 @@ class ConstructivistThemePlugin(MaiBotPlugin):
             return
         index.write_text(updated, encoding="utf-8")
         self.ctx.logger.info(
-            "[constructivist-theme] 主题已注入（accent=%s paper=%s wedge=%s density=%s motion=%s）",
+            "[constructivist-theme] 主题已注入（accent=%s paper=%s wedge=%s density=%s motion=%s，脚本=%s）",
             variant["accent"], variant["paper"], ap.wedge, variant["density"], ap.motion,
+            "已注入" if script_src else "缺失",
         )
 
     def _remove(self) -> bool:
