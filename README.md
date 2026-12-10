@@ -5,6 +5,13 @@
 MaiBot Dashboard 的**注入式 WebUI 主题**。视觉母题取自埃尔·利西茨基
 《以红楔攻打白军》（Клином красным бей белых，1919/1920）。
 
+## 长什么样
+
+主题跑在服务器上的 WebUI 首页：左侧墨柱、右上红楔切角、看板模块的 `№ 01` 编号、
+状态词后的俄文副标 `В РАБОТЕ`、页栏右侧的 `СИСТЕМА · КОНТРОЛЬ`。
+
+<a href="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png"><img src="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png" width="880" alt="构成主义主题下的 MaiBot WebUI 首页"></a>
+
 ## 生效条件（先看这条）
 
 本主题遵守「官方风格让位」：**只在官方界面风格为「现代」时生效**。
