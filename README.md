@@ -70,7 +70,7 @@ MaiBot Dashboard 的**注入式 WebUI 主题**。视觉母题取自埃尔·利�
 ```toml
 [plugin]
 enabled = true
-config_version = "0.1.1"      # 与插件版本同步，Runner 硬性校验
+config_version = "0.1.2"      # 与插件版本同步，Runner 硬性校验
 
 [appearance]
 accent  = "red"               # red 标准朱红 / deep 暗红 / rust 铁锈红
@@ -86,7 +86,7 @@ motion  = "full"              # full / calm（关掉全部过渡与入场）
 
 ```
 constructivist-theme/
-├─ _manifest.json          清单（id=github.ShuangziG.constructivist-theme, version=0.1.1）
+├─ _manifest.json          清单（id=github.ShuangziG.constructivist-theme, version=0.1.2）
 ├─ config.toml             配置
 ├─ LICENSE                 MIT
 ├─ README.md               本文档
