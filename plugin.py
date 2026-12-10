@@ -153,7 +153,7 @@ class ConstructivistThemePlugin(MaiBotPlugin):
         ap = self.config.appearance
         variant = self._variant()
         style_tag = (
-            f'\n<style id="{STYLE_ID}" data-plugin="constructivist-theme">\n'
+            f'\n<style id="{STYLE_ID}" data-plugin="github.ShuangziG.constructivist-theme">\n'
             f"{self._build_style(variant, ap.wedge, ap.motion)}</style>"
         )
         updated = html_without.replace("</head>", f"{style_tag}</head>", 1)
