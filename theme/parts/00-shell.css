@@ -1,0 +1,361 @@
+/* 构成主义主题：外壳层（00-shell）
+ * 构图取自《以红楔攻打白军》：左侧一根墨柱压住全页，主区对角线上
+ * 右上红楔突入、左下墨块托底，中间用半调网点过渡。
+ * 变量（--cv-*、--color-* 等）由 et_variants.build_preamble 注入在本块之前。
+ * 宿主管线把 token 写在 html 行内样式上，故覆盖一律 !important。
+ */
+
+/* 字体栈：正文常规字重保证可读，标题/数字/眉标走超粗。
+ * 西文/数字用 Bahnschrift（DIN 几何窄粗体，Win10+ 自带）——比 Arial Black 紧凑，
+ * 更接近构成主义海报的窄体粗黑字；Arial Black 作回退。
+ * **不要放 Impact**：它只有 Regular 字重，中英文混排时回退链会断。
+ * font-synthesis:none 禁止浏览器把 900 合成出来 —— 中文字体（雅黑）最粗只到 Bold，
+ * 合成超粗会让笔画粘连发糊。 */
+:root {
+  --cv-heavy: "Bahnschrift", "Arial Black", "Segoe UI Black", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --cv-base: "Segoe UI", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  font-synthesis: none;
+  /* 侧栏两套配色恒为墨柱：浅色主题下也不能变成浅灰条 */
+  --cv-side-bg: #15120F;
+  --cv-side-ink: #E8E1CF;
+  --cv-side-mute: #A89E8E;
+  --cv-side-line: #2E2924;
+  --cv-side-hover: #241F1B;
+  /* 构成元素：配重块在浅色是墨，在深色是略亮的纸（否则看不见） */
+  --cv-weight: #15120F;
+  /* 网点浓度：26% 时肉眼几乎看不出纸面有质感，提到 38% 才摸得到 */
+  --cv-dot: color-mix(in srgb, #15120F 38%, transparent);
+  --cv-wedge-size: 30rem 17rem;
+  --cv-weight-size: 18rem 10rem;
+}
+html.dark {
+  --cv-weight: #2A241E;
+  --cv-dot: color-mix(in srgb, #EDE6D6 24%, transparent);
+}
+
+/* ============ 0. 基底 ============ */
+html {
+  font-variant-numeric: tabular-nums;
+}
+body {
+  background: var(--cv-paper) !important;
+  color: var(--cv-ink) !important;
+  letter-spacing: 0;
+  font-family: var(--cv-base);
+}
+
+/* 圆角清零（token 已置 0，这里兜底压 Tailwind 工具类） */
+.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl,
+.rounded-full, .rounded-t-lg, .rounded-t-\[28px\], .sm\:rounded-lg {
+  border-radius: 0 !important;
+}
+/* 圆是构成主义的第二个母题：图片头像与状态点保留正圆，其余一律直角 */
+img[class*='rounded-full'],
+img[class*='rounded-[50%]'],
+[data-observation-avatar='true'],
+[data-dashboard-avatar='true'] {
+  border-radius: 50% !important;
+}
+/* 阴影清零 */
+.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+  box-shadow: none !important;
+}
+/* 毛玻璃关闭：半透明一律不要 */
+[data-dashboard-shell='true'] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ============ 1. 侧栏：墨柱（两套配色恒深） ============ */
+[data-observation-sidebar='true'] {
+  background: var(--cv-side-bg) !important;
+  border-right: 3px solid var(--cv-side-bg) !important;
+  box-shadow: none !important;
+  color: var(--cv-side-ink) !important;
+  --obs-side-bg: var(--cv-side-bg);
+  --obs-side-border: 0;
+  --obs-side-shadow: none;
+  --obs-key-bg: transparent;
+  --obs-key-ink: var(--cv-side-mute);
+  --obs-key-border: 1px solid transparent;
+  --obs-key-hover: var(--cv-side-hover);
+  --obs-key-on-bg: var(--cv-wedge);
+  --obs-key-on-ink: var(--cv-on-wedge);
+  --obs-key-on-border: 1px solid transparent;
+  --obs-key-shadow: none;
+  --obs-key-on-shadow: none;
+  --obs-radius: 0;
+  --obs-input-bg: #1E1A16;
+  --obs-input-border: 1px solid var(--cv-side-line);
+  --obs-label-ink: var(--cv-side-mute);
+  --obs-plate-bg: var(--cv-wedge);
+  --obs-plate-ink: var(--cv-on-wedge);
+
+  /* 侧栏内部的组件（对话列表、输入框、徽章）走宿主的中性色 token。
+     侧栏背景被本主题强制成墨色，token 不跟着翻的话，浅色模式下
+     文字是深色 —— 深字压墨柱，整行直接消失。
+
+     必须覆盖**三层**，缺一层就还有看不见的东西：
+     1. --color-*：宿主的 HSL 分量源头
+     2. 无前缀的 --foreground 等：它们在 :root 上写成 var(--color-foreground)，
+        引用在定义处就解析完了，子元素改 --color-* 影响不到它们
+     3. --surface-*：本主题 preamble 按「浅色主题」写死在 html 行内
+        （--surface-ink: #15120F），侧栏里必须翻成纸色，否则文字与墨柱同色
+     只影响侧栏子树，主区 token 不动。格式同宿主：裸 HSL 分量。 */
+  --color-background: 30 17% 7%;          /* #15120F */
+  --color-foreground: 43 35% 86%;         /* #E8E1CF */
+  --color-card: 30 17% 7%;
+  --color-card-foreground: 43 35% 86%;
+  --color-popover: 30 17% 7%;
+  --color-popover-foreground: 43 35% 86%;
+  --color-muted: 30 4% 10%;               /* #1E1A16 */
+  --color-muted-foreground: 37 13% 61%;   /* #A89E8E */
+  --color-secondary: 30 4% 10%;
+  --color-secondary-foreground: 43 35% 86%;
+  --color-accent: 30 12% 16%;             /* #2E2924 */
+  --color-accent-foreground: 43 35% 86%;
+  --color-border: 30 12% 16%;             /* #2E2924 */
+  --color-input: 30 12% 16%;
+
+  --background: 30 17% 7%;
+  --foreground: 43 35% 86%;
+  --card: 30 17% 7%;
+  --card-foreground: 43 35% 86%;
+  --popover: 30 17% 7%;
+  --popover-foreground: 43 35% 86%;
+  --muted: 30 4% 10%;
+  --muted-foreground: 37 13% 61%;
+  --secondary: 30 4% 10%;
+  --secondary-foreground: 43 35% 86%;
+  --accent: 30 12% 16%;
+  --accent-foreground: 43 35% 86%;
+  --border: 30 12% 16%;
+  --input: 30 12% 16%;
+
+  --surface-ink: #E8E1CF;
+  --surface-line: #2E2924;
+  --surface-frame-bg: #15120F;
+  --surface-data-bg: #1E1A16;
+  --surface-focus: #D12B1E;
+}
+/* 当前导航项：红底白字（概念图里选中态就是红色块） */
+[data-observation-key='true'] {
+  border-radius: 0 !important;
+  transition: background-color 90ms var(--cv-mech), color 90ms var(--cv-mech);
+}
+[data-observation-key='true'][data-active='true'] {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+  font-weight: 800 !important;
+}
+[data-observation-key='true'][data-active='true'] svg,
+[data-observation-key='true'][data-active='true'] strong {
+  color: var(--cv-on-wedge) !important;
+}
+[data-observation-key='true']:not([data-active='true']):hover {
+  background: var(--cv-side-hover) !important;
+  color: var(--cv-side-ink) !important;
+}
+[data-observation-icon-key='true'][data-active='true'] {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}
+/* 分区标题：宽字距大写眉标 */
+[data-observation-section-title='true'] {
+  color: var(--cv-side-mute) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.16em !important;
+  font-size: 0.6875rem !important;
+  font-weight: 700 !important;
+}
+/* 侧栏里的输入框 / 按钮跟随墨柱（底色恒定，不跟主题走）。
+   选择器要把 :not([type=...]) 复制一遍：10-controls.css 的通用 input 规则
+   加载在后面，优先级相同时后者胜，侧栏输入框会被刷成纸色。 */
+[data-observation-sidebar='true'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+[data-observation-sidebar='true'] textarea,
+[data-observation-sidebar='true'] select,
+[data-observation-sidebar='true'] [data-dashboard-input='true'] {
+  background: #1E1A16 !important;
+  background-image: none !important;
+  border: 2px solid var(--cv-side-line) !important;
+  color: var(--cv-side-ink) !important;
+  box-shadow: none !important;
+}
+[data-observation-sidebar='true'] input::placeholder,
+[data-observation-sidebar='true'] textarea::placeholder {
+  color: var(--cv-side-mute) !important;
+}
+[data-observation-sidebar='true'] input:focus,
+[data-observation-sidebar='true'] textarea:focus,
+[data-observation-sidebar='true'] select:focus {
+  border-color: var(--cv-side-mute) !important;
+  box-shadow: inset 5px 0 0 var(--cv-wedge) !important;
+}
+[data-observation-sidebar='true'] .dashboard-button--outline,
+[data-observation-sidebar='true'] .dashboard-button--ghost {
+  color: var(--cv-side-ink) !important;
+  border-color: var(--cv-side-line) !important;
+}
+[data-observation-sidebar='true'] .dashboard-button--ghost:hover {
+  background: #3A332C !important;
+  color: var(--cv-side-ink) !important;
+}
+/* 品牌标记：两格墨白竖条，不引入第二种色相 */
+[data-observation-logo-mark='true'] {
+  border: 0 !important;
+  display: inline-flex !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+[data-observation-logo-mark='true'] > span { flex: 1 1 0 !important; background: var(--cv-side-ink) !important; }
+[data-observation-logo-mark='true'] > span:first-child { background: var(--cv-wedge) !important; }
+[data-observation-brand-vent='true'] { display: none !important; }
+[data-observation-rule='true'] {
+  background: var(--cv-side-line) !important;
+  border-color: var(--cv-side-line) !important;
+}
+/* 侧栏「设置」分组：宿主给它铺了纸色底 + .75rem 圆角
+   （ObservationLayout.css），贴在墨柱上像一块白膏药。
+   改成融入墨柱：透明底、直角，只留一条分隔线。 */
+[data-observation-sidebar='true'] [data-observation-settings='true'] {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--cv-side-line) !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* 分组内的标题眉标：次要信息，用柱内的灰
+   （图标键 / 链接 / 按钮的字色交给上面的 --color-* token 覆盖，
+   这里不再逐个选择器强制，避免盖掉选中态的红底白字） */
+[data-observation-settings='true'] [data-observation-section-title='true'] {
+  color: var(--cv-side-mute) !important;
+}
+
+/* ============ 2. 页栏与主区 ============ */
+[data-observation-page-bar='true'] {
+  border-bottom: 3px solid var(--cv-ink) !important;
+  background: var(--cv-paper) !important;
+}
+[data-observation-shell='true'] {
+  background: var(--cv-paper) !important;
+  color: var(--cv-ink) !important;
+  position: relative;
+  /* 建独立层叠上下文，让下面两个伪元素的 z-index:-1 落在
+     「主区背景之上、内容之下」。::after 是最后一个子元素，
+     若留在 z-index:0 会按 DOM 顺序画在内容上面 —— 页面滚到左下角时
+     文字会被墨块压住。 */
+  isolation: isolate;
+}
+/* 半调网点：只铺在主区留白处，靠对角线渐隐（背景质感只此一处） */
+[data-observation-shell='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle at center, var(--cv-dot) 1.3px, transparent 1.5px);
+  background-size: 10px 10px;
+  /* 渐隐范围：46% 时网点只占左上角一小块，放宽到 68% 才铺得开 */
+  -webkit-mask: linear-gradient(200deg, #000 0%, transparent 68%);
+  mask: linear-gradient(200deg, #000 0%, transparent 68%);
+}
+/* 红楔 + 墨块：同一条对角线上的两枚三角，指向彼此 */
+[data-observation-shell='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom left, var(--cv-wedge) 50%, transparent 50%) right top / var(--cv-wedge-size) no-repeat,
+    linear-gradient(to top right, var(--cv-weight) 50%, transparent 50%) left bottom / var(--cv-weight-size) no-repeat;
+}
+@media (max-width: 719px) {
+  :root {
+    --cv-wedge-size: 15rem 8rem;
+    --cv-weight-size: 11rem 6rem;
+  }
+}
+
+/* ============ 2a. 页标题：一枚红楔 + 粗墨标题 + 红条 ============ */
+[data-dashboard-main='true'] h1:not(.sr-only) {
+  color: var(--cv-ink) !important;
+  font-family: var(--cv-heavy) !important;
+  font-weight: 900 !important;
+  line-height: 1.2;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+}
+[data-dashboard-main='true'] h1:not(.sr-only):not([data-mobile-large-title='true']):not([class*='150px']) {
+  font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem) !important;
+}
+/* 标题前的红楔：朝右的实心三角 */
+[data-dashboard-main='true'] h1:not(.sr-only):not([class*='150px'])::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 0.5em;
+  border-style: solid;
+  border-width: 0.42em 0 0.42em 0.72em;
+  border-color: transparent transparent transparent var(--cv-wedge);
+  vertical-align: 0.02em;
+}
+/* 标题下的红条：这里开始 */
+[data-dashboard-main='true'] h1:not(.sr-only):not([class*='150px'])::after {
+  content: '';
+  display: block;
+  width: 4rem;
+  height: 6px;
+  margin: 0.5rem 0 0.75rem;
+  background: var(--cv-wedge);
+}
+[data-dashboard-main='true'] h1:not(.sr-only) + p {
+  max-width: 64ch;
+  color: var(--cv-ink-2) !important;
+  line-height: var(--cv-lead);
+}
+[data-dashboard-main='true'] h2:not(.sr-only),
+[data-dashboard-main='true'] h3:not(.sr-only) {
+  font-weight: 800;
+  letter-spacing: 0;
+}
+[data-dashboard-main='true'] h2:not(.sr-only) { line-height: 1.35; }
+[data-dashboard-main='true'] h3:not(.sr-only) { line-height: 1.45; }
+/* 真实日期、时间与数值字段统一超粗等宽数字；正文不改成等宽 */
+[data-dashboard-main='true'] time,
+[data-dashboard-main='true'] [data-numeric='true'],
+[data-dashboard-main='true'] [data-stats-ticker-range='true'] {
+  font-family: var(--cv-heavy) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 2b. 键盘焦点兜底 ============ */
+/* 宿主 index.css 用 @layer 把 :focus-visible 的 outline 全关掉了。
+   本主题 CSS 不带 @layer，优先级高于任何 @layer，这里的 !important 能压过去。
+   只补 .dashboard-button 不够：宿主有大量裸 <button>，Tab 过去全无焦点提示。 */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role='switch']:focus-visible,
+[role='checkbox']:focus-visible,
+[role='radio']:focus-visible,
+[role='tab']:focus-visible,
+[role='menuitem']:focus-visible,
+[role='option']:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible {
+  outline: 3px solid var(--cv-wedge) !important;
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+/* 墨柱恒深：里面的控件焦点环用纸色，红环压墨看不见 */
+[data-observation-sidebar='true'] button:focus-visible,
+[data-observation-sidebar='true'] a:focus-visible,
+[data-observation-sidebar='true'] input:focus-visible,
+[data-observation-sidebar='true'] [tabindex]:not([tabindex='-1']):focus-visible {
+  outline-color: var(--cv-side-ink) !important;
+}

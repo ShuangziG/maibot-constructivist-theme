@@ -1,0 +1,43 @@
+{
+  "manifest_version": 2,
+  "id": "local.constructivist-theme",
+  "version": "0.1.0",
+  "name": "构成主义主题",
+  "description": "构成主义 WebUI 主题：红楔攻打白军的构图语言，三色纪律，直角粗线，半调网点",
+  "author": {
+    "name": "local",
+    "url": "https://github.com/ShuangziG"
+  },
+  "license": "MIT",
+  "urls": {
+    "repository": "https://github.com/ShuangziG/maibot-constructivist-theme",
+    "homepage": "https://github.com/ShuangziG/maibot-constructivist-theme",
+    "documentation": "https://github.com/ShuangziG/maibot-constructivist-theme/blob/main/README.md",
+    "issues": "https://github.com/ShuangziG/maibot-constructivist-theme/issues"
+  },
+  "host_application": {
+    "min_version": "1.4.0",
+    "max_version": "1.99.99"
+  },
+  "sdk": {
+    "min_version": "2.0.0",
+    "max_version": "2.99.99"
+  },
+  "dependencies": [],
+  "capabilities": [
+    "declarative_basic"
+  ],
+  "i18n": {
+    "default_locale": "zh-CN",
+    "supported_locales": [
+      "zh-CN"
+    ]
+  },
+  "display": {
+    "icon": {
+      "type": "local",
+      "value": "icon.svg"
+    }
+  },
+  "plugin_type": "extension"
+}

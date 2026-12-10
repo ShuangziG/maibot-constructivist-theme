@@ -1,0 +1,351 @@
+/* 构成主义主题：缺角层（15-chamfer）
+ * 缺角是这套主题里"可以按下去"的信号：静态容器一律直角，
+ * 凡可交互的件切掉右上角 —— 与主区右上那枚红楔同向。
+ * 切角深度本身就是交互反馈：悬停咬得更深，按下回弹。
+ *
+ * 为什么不用单层 clip-path：它会把边框连同斜边一起裁掉，
+ * 结果不是切角，而是"框被啃掉一块"。所以分两层：
+ *   本体铺墨充当边框 + ::before 缩进 --cv-b 铺填充色，两层同步切角。
+ *   内层切角 = 外层切角 + 边框宽 × √2，两条斜边才平行，线宽恒为 --cv-b。
+ * 焦点环：outline 会被 clip-path 裁掉，改用"墨框加粗"（--cv-b 2px → 4px）。
+ * 过渡：一律硬切，不给切角做补间 —— 机械感来自瞬时到位。
+ */
+
+/* ============ 3. 按钮：缺角 ============ */
+.dashboard-button {
+  --cv-cut: 0.5rem;
+  --cv-cut-on: 0.875rem;
+  --cv-cut-press: 0.25rem;
+  --cv-b: 2px;
+  --cv-face: var(--cv-ink);
+  --cv-fill: var(--cv-panel);
+
+  position: relative;
+  /* 独立层叠上下文：让 ::before 的 z-index:-1 落在「墨底之上、文字之下」。
+     按钮是 inline-flex，::before 不加 absolute 会被当成一个 flex item 挤进布局。 */
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cv-face) !important;
+  background-image: none !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut)) 0,
+    100% var(--cv-cut),
+    100% 100%,
+    0 100%
+  );
+  transition: transform 90ms var(--cv-mech), color 90ms var(--cv-mech);
+}
+.dashboard-button::before {
+  content: '';
+  position: absolute;
+  inset: var(--cv-b);
+  z-index: -1;
+  background-color: var(--cv-fill);
+  background-image: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut) - var(--cv-b) * 1.4142) 0,
+    100% calc(var(--cv-cut) + var(--cv-b) * 1.4142),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* 主按钮：红底白字（红只做填充），悬停翻成整块墨 */
+.dashboard-button--default,
+.dashboard-button--destructive {
+  --cv-fill: var(--cv-wedge);
+  color: var(--cv-on-wedge) !important;
+}
+.dashboard-button--default:not(:disabled):not([aria-disabled='true']):hover,
+.dashboard-button--destructive:not(:disabled):not([aria-disabled='true']):hover {
+  --cv-fill: var(--cv-ink);
+  color: var(--cv-paper) !important;
+}
+/* 次级 / 轮廓：纸底墨框，悬停翻墨底纸字 */
+.dashboard-button--secondary,
+.dashboard-button--outline {
+  --cv-fill: var(--cv-panel);
+  color: var(--cv-ink) !important;
+}
+.dashboard-button--secondary:not(:disabled):not([aria-disabled='true']):hover,
+.dashboard-button--outline:not(:disabled):not([aria-disabled='true']):hover {
+  --cv-fill: var(--cv-ink);
+  color: var(--cv-paper) !important;
+}
+/* 幽灵按钮：静止时连边框都不要，悬停才"长出"墨框与缺角 */
+.dashboard-button--ghost {
+  --cv-face: transparent;
+  --cv-fill: transparent;
+  --cv-b: 0px;
+  --cv-cut: 0px;
+  color: var(--cv-ink) !important;
+}
+.dashboard-button--ghost:not(:disabled):not([aria-disabled='true']):hover {
+  --cv-face: var(--cv-ink);
+  --cv-fill: var(--cv-paper-2);
+  --cv-b: 2px;
+  --cv-cut: var(--cv-cut-on);
+  color: var(--cv-ink) !important;
+}
+/* 文字按钮：不切角，保持下划线语义 */
+.dashboard-button--link {
+  --cv-face: transparent;
+  --cv-fill: transparent;
+  --cv-b: 0px;
+  --cv-cut: 0px;
+  clip-path: none;
+  color: var(--cv-ink) !important;
+}
+
+/* 悬停：角咬得更深 */
+.dashboard-button:not(:disabled):not([aria-disabled='true']):hover {
+  --cv-cut: var(--cv-cut-on);
+}
+/* 按下：角回弹，整块向右下压 1px（没有投影，靠位移表示"陷进去"） */
+.dashboard-button:not(:disabled):not([aria-disabled='true']):active {
+  --cv-cut: var(--cv-cut-press);
+  transform: translate(1px, 1px);
+}
+/* 焦点：墨框加粗成 4px 当焦点环（outline 被 clip-path 裁掉，不能用） */
+.dashboard-button:focus-visible {
+  --cv-b: 4px;
+  outline: none !important;
+}
+.dashboard-button--ghost:focus-visible,
+.dashboard-button--link:focus-visible {
+  --cv-face: var(--cv-ink);
+  --cv-fill: var(--cv-paper-2);
+  --cv-cut: var(--cv-cut-on);
+}
+/* 切换按钮的按下态：红底 */
+.dashboard-button[aria-pressed='true'] {
+  --cv-fill: var(--cv-wedge);
+  color: var(--cv-on-wedge) !important;
+}
+/* 纯触屏没有悬停：静止就是抬起态 */
+@media (hover: none) and (pointer: coarse) {
+  .dashboard-button {
+    --cv-cut: var(--cv-cut-on);
+  }
+  .dashboard-button:active {
+    --cv-cut: var(--cv-cut-press);
+  }
+}
+
+/* 禁用：斜线纹（构成主义海报里表示"不可用"的经典手法），不靠半透明 */
+.dashboard-button:disabled,
+.dashboard-button[aria-disabled='true'] {
+  --cv-face: var(--cv-ink-2);
+  --cv-fill: var(--cv-paper-2);
+  --cv-cut: var(--cv-cut-press);
+  color: var(--cv-ink-2) !important;
+  opacity: 1 !important;
+  transform: none !important;
+  cursor: not-allowed;
+}
+.dashboard-button:disabled::before,
+.dashboard-button[aria-disabled='true']::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--cv-ink-2) 30%, transparent) 4px 5.5px
+  );
+}
+
+/* 墨柱里的按钮：边框用柱内的分隔线色，不跟主题纸色走 */
+[data-observation-sidebar='true'] .dashboard-button--outline,
+[data-observation-sidebar='true'] .dashboard-button--secondary {
+  --cv-face: var(--cv-side-line);
+  --cv-fill: #1E1A16;
+  color: var(--cv-side-ink) !important;
+}
+[data-observation-sidebar='true'] .dashboard-button--outline:not(:disabled):hover,
+[data-observation-sidebar='true'] .dashboard-button--secondary:not(:disabled):hover {
+  --cv-face: var(--cv-side-ink);
+  --cv-fill: var(--cv-side-hover);
+  color: var(--cv-side-ink) !important;
+}
+[data-observation-sidebar='true'] .dashboard-button--ghost {
+  color: var(--cv-side-ink) !important;
+}
+[data-observation-sidebar='true'] .dashboard-button--ghost:not(:disabled):hover {
+  --cv-face: var(--cv-side-line);
+  --cv-fill: var(--cv-side-hover);
+}
+[data-observation-sidebar='true'] .dashboard-button:focus-visible {
+  --cv-face: var(--cv-side-ink);
+}
+
+/* 配置页「钉固标签」下拉：整行由外层 outline 按钮承担悬停底色 */
+[data-config-section-menu-row='true'] [role='menuitem'],
+[data-config-section-menu-row='true'] [role='menuitem'][data-highlighted],
+[data-config-section-menu-row='true'] [role='menuitem']:focus-visible {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  outline: none !important;
+}
+
+/* ============ 3a. 侧栏导航项：当前项缺角 ============ */
+/* 导航项是"可点的位置"，当前项用红块 + 右上缺角，形状本身就是选中标记 */
+[data-observation-key='true'] {
+  --cv-cut: 0.625rem;
+  --cv-b: 2px;
+  --cv-face: transparent;
+  --cv-fill: transparent;
+  position: relative;
+  isolation: isolate;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut)) 0,
+    100% var(--cv-cut),
+    100% 100%,
+    0 100%
+  );
+  transition: background-color 90ms var(--cv-mech), color 90ms var(--cv-mech);
+}
+[data-observation-key='true']::before {
+  content: '';
+  position: absolute;
+  inset: var(--cv-b);
+  z-index: -1;
+  background-color: var(--cv-fill);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut) - var(--cv-b) * 1.4142) 0,
+    100% calc(var(--cv-cut) + var(--cv-b) * 1.4142),
+    100% 100%,
+    0 100%
+  );
+}
+[data-observation-key='true'][data-active='true'] {
+  --cv-face: var(--cv-wedge);
+  --cv-fill: var(--cv-wedge);
+  color: var(--cv-on-wedge) !important;
+  font-weight: 800 !important;
+}
+[data-observation-key='true'][data-active='true'] svg,
+[data-observation-key='true'][data-active='true'] strong {
+  color: var(--cv-on-wedge) !important;
+}
+[data-observation-key='true']:not([data-active='true']):hover {
+  --cv-face: var(--cv-side-line);
+  --cv-fill: var(--cv-side-hover);
+  --cv-cut: var(--cv-cut-on, 0.875rem);
+  color: var(--cv-side-ink) !important;
+}
+[data-observation-key='true']:focus-visible {
+  --cv-face: var(--cv-side-ink);
+  --cv-b: 3px;
+  outline: none !important;
+}
+
+/* ============ 3b. 标签页：选中项缺角 ============ */
+[role='tablist'] [role='tab'] {
+  --cv-cut: 0.5rem;
+  position: relative;
+  isolation: isolate;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut)) 0,
+    100% var(--cv-cut),
+    100% 100%,
+    0 100%
+  );
+}
+[role='tablist'] [role='tab'][data-state='active'],
+[role='tablist'] [role='tab'][aria-selected='true'] {
+  --cv-face: var(--cv-ink);
+  --cv-fill: var(--cv-wedge);
+  background: var(--cv-ink) !important;
+  color: var(--cv-on-wedge) !important;
+  font-weight: 800 !important;
+}
+[role='tablist'] [role='tab'][data-state='active']::before,
+[role='tablist'] [role='tab'][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--cv-wedge);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut) - 2.83px) 0,
+    100% calc(var(--cv-cut) + 2.83px),
+    100% 100%,
+    0 100%
+  );
+}
+[role='tablist'] [role='tab']:not([data-state='active']):not([aria-selected='true']):hover {
+  --cv-cut: 0.875rem;
+  background: var(--cv-paper-2) !important;
+  color: var(--cv-ink) !important;
+}
+
+/* ============ 3c. 徽章：小缺角 ============ */
+[data-dashboard-badge='true'],
+[data-board-badge='true'],
+[data-observation-key-badge='true'] {
+  --cv-cut: 0.375rem;
+  --cv-b: 2px;
+  position: relative;
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cv-ink) !important;
+  color: var(--cv-on-wedge) !important;
+  font-weight: 800 !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut)) 0,
+    100% var(--cv-cut),
+    100% 100%,
+    0 100%
+  );
+}
+[data-dashboard-badge='true']::before,
+[data-board-badge='true']::before,
+[data-observation-key-badge='true']::before {
+  content: '';
+  position: absolute;
+  inset: var(--cv-b);
+  z-index: -1;
+  background: var(--cv-wedge);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cv-cut) - var(--cv-b) * 1.4142) 0,
+    100% calc(var(--cv-cut) + var(--cv-b) * 1.4142),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* ============ 3d. 卡片上的图标键：右下缺角（与按钮反向，区分"次级操作"） ============ */
+[data-observation-card-action='true'] {
+  --cv-cut: 0.5rem;
+  border-radius: 0 !important;
+  color: var(--cv-ink-2) !important;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cv-cut)),
+    calc(100% - var(--cv-cut)) 100%,
+    0 100%
+  );
+}
+[data-observation-card-action='true']:hover {
+  --cv-cut: 0.875rem;
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}

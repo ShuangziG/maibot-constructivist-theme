@@ -1,0 +1,111 @@
+/* 构成主义主题：构成层（40-construct）
+ *
+ * 概念图里撑起画面密度的东西 —— 编号、俄文眉标、圆盘仪表、斜切柱条 ——
+ * 之前只画在主区背景的两个伪元素上（00-shell 的红楔 / 墨块 / 网点），
+ * 前景全是宿主原生排版换了个颜色，所以界面显空。本层把它们落到前景与侧栏。
+ *
+ * 全部挂在 html[data-cv-wedge='on'] 下：关掉「红楔构图」时这些构成元素
+ * 一并消失，只留配色与直角皮肤 —— 与 00-shell 的红楔/墨块/网点同进退。
+ *
+ * 纪律：
+ * - 只有纸 / 墨 / 楔红 / 白四色；红只做填充，不做文字色（红底上的字恒为白）。
+ * - 装饰不许压文字：侧栏肌理走 background 多层，不占伪元素、不改宿主定位
+ *   （侧栏可能是 fixed，改 position 会破坏布局）。
+ * - 静态容器保持直角；圆只出现在仪表盘这一处。
+ */
+
+/* ============ 1. 侧栏：斜切柱条 + 底部配重块 + 圆盘仪表 ============ */
+/* 墨柱此前是死黑一整条。三层背景叠上去：斜条肌理自上而下渐显，
+ * 底部压一条更深的配重块，配重块上方立一只白盘仪表，红楔扇形刺入其中。
+ * 内容少时底部留白，这些构成正好露出来；内容多时被盖住，不干扰阅读。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true'] {
+  background:
+    /* 配重块：比墨柱更深的一截，压住整列 */
+    linear-gradient(to top, #0A0806 0, #0A0806 2.5rem, transparent 2.5rem) left bottom / 100% 100% no-repeat,
+    /* 圆盘仪表：白盘 + 墨环（环用侧栏底色，等于在白盘外描一圈墨） */
+    radial-gradient(circle at 50% 50%, var(--cv-on-wedge) 0, var(--cv-on-wedge) 2rem, var(--cv-side-bg) 2rem 2.25rem, transparent 2.3rem) center bottom 3.5rem / 4.5rem 4.5rem no-repeat,
+    /* 红楔：刺入白盘的扇形指针 */
+    conic-gradient(from 145deg at 50% 50%, var(--cv-wedge) 0 36deg, transparent 36deg) center bottom 3.5rem / 4.5rem 4.5rem no-repeat,
+    /* 斜切柱条：整列肌理 */
+    repeating-linear-gradient(-45deg, transparent 0 15px, color-mix(in srgb, #E8E1CF 5%, transparent) 15px 17px),
+    var(--cv-side-bg) !important;
+}
+
+/* ============ 2. 看板模块：编号系统 ============ */
+/* 模块标题已是墨底横幅（20-board），在横幅内左侧加编号，红色竖线分隔。 */
+[data-board-screen='true'] {
+  counter-reset: cv-sheet;
+}
+[data-board-module='true'] {
+  counter-increment: cv-sheet;
+}
+html[data-cv-wedge='on'] [data-board-module-title='true']::before {
+  content: '№ ' counter(cv-sheet, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding-right: 0.5rem;
+  border-right: 2px solid var(--cv-wedge);
+  font-family: var(--cv-heavy);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--cv-on-wedge);
+  vertical-align: 0.08em;
+}
+
+/* ============ 3. 侧栏分组标题：红方块前导 ============ */
+html[data-cv-wedge='on'] [data-observation-section-title='true']::before {
+  content: '';
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: 0.5rem;
+  background: var(--cv-wedge);
+  vertical-align: 0.06em;
+}
+
+/* ============ 4. 运行状态：俄文眉标 ============ */
+/* 状态词跟在中文状态后面，墨竖线分隔。hero 本身已是大写超粗，
+ * 眉标只做副标，字号压到 0.6875rem，颜色退到次要墨。 */
+html[data-cv-wedge='on'] [data-observation-hero]::after {
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--cv-ink);
+  font-family: var(--cv-heavy);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--cv-ink-2);
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+html[data-cv-wedge='on'] [data-observation-hero='running']::after {
+  content: 'В РАБОТЕ';
+}
+html[data-cv-wedge='on'] [data-observation-hero='stopped']::after {
+  content: 'ОСТАНОВЛЕН';
+}
+html[data-cv-wedge='on'] [data-observation-hero='unknown']::after {
+  content: 'НЕТ ДАННЫХ';
+}
+
+/* ============ 5. 页栏：右侧俄文眉标 ============ */
+/* margin-left:auto 把它推到页栏最右，不挤压标题。窄视口下整条隐藏。 */
+html[data-cv-wedge='on'] [data-observation-page-bar='true']::after {
+  content: 'СИСТЕМА · КОНТРОЛЬ';
+  margin-left: auto;
+  padding-left: 0.75rem;
+  font-family: var(--cv-heavy);
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  color: var(--cv-ink-2);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  html[data-cv-wedge='on'] [data-observation-page-bar='true']::after {
+    display: none;
+  }
+}

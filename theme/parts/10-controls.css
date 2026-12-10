@@ -1,0 +1,135 @@
+/* 构成主义主题：控件层（10-controls）
+ * 卡片 / 列表 / 输入 / 弹层。
+ * 按钮、导航项、标签页、徽章的缺角规则在 15-chamfer.css（后加载，覆盖本文件）。
+ * 语法：直角、2px 墨线、红只做填充，没有渐变、没有半透明、没有毛玻璃。
+ */
+
+/* ============ 3b. 强调色填充件 ============ */
+/* primary token 恒为墨（保证 text-primary 文字可读），
+   所以「选中 / 当前 = 红填充」的部件在这里显式用 --cv-wedge。
+   **不要命中按钮**：按钮的底色由 15-chamfer.css 的 .dashboard-button 负责。 */
+.bg-primary.text-primary-foreground:not(.dashboard-button) {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}
+[data-dashboard-shell='true'] {
+  --stats-alert: var(--cv-wedge);
+}
+
+/* ============ 4. 卡片 / 面板 ============ */
+/* 静态容器一律直角：切角是"可按下去"的信号，留给交互件 */
+.bg-card,
+[data-dashboard-card='true'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+  background-image: none !important;
+}
+/* 页面外壳与只读数据屏：2px 墨线，绝不切角 */
+[data-dashboard-page-frame='true'],
+[data-dashboard-data-panel='true'] {
+  border: 2px solid var(--cv-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* ============ 4a. 列表行 ============ */
+/* 列表行是"可点的一行"，悬停时左侧长出红条，选中时整行翻红 */
+[data-dashboard-list-item='true'] {
+  border-radius: 0 !important;
+  border-bottom: 2px solid var(--cv-ink) !important;
+  color: var(--cv-ink) !important;
+  transition: background-color 90ms var(--cv-mech), color 90ms var(--cv-mech);
+}
+[data-dashboard-list-item='true']:not(:disabled):not([aria-disabled='true']) {
+  padding-right: calc(0.75rem + var(--dashboard-scrollbar-size, 0px));
+}
+[data-dashboard-list-item='true']:not(:disabled):not([data-selected='true']):hover {
+  background: var(--cv-paper-2) !important;
+  box-shadow: inset 6px 0 0 var(--cv-wedge) !important;
+}
+/* 选中行：红底白字 + 左墨条（形状标记，强制色下仍读得出） */
+[data-dashboard-list-item='true'][data-selected='true'] {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+  font-weight: 800;
+  box-shadow: inset 6px 0 0 var(--cv-ink) !important;
+}
+[data-dashboard-list-item='true'][data-selected='true'] svg,
+[data-dashboard-list-item='true'][data-selected='true'] strong {
+  color: var(--cv-on-wedge) !important;
+}
+[data-dashboard-list-item='true']:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ============ 4b. 输入 / 选择 / 文本域 ============ */
+/* 输入框不切角（切角会吃掉光标起始位置的可读性），焦点用左边红条表示 */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+textarea,
+select,
+[data-dashboard-input='true'] {
+  border-radius: 0 !important;
+  background: var(--cv-panel) !important;
+  border: 2px solid var(--cv-ink) !important;
+  color: var(--cv-ink) !important;
+  box-shadow: none !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--cv-ink-2) !important;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--cv-ink) !important;
+  outline: none !important;
+  box-shadow: inset 5px 0 0 var(--cv-wedge) !important;
+}
+/* 开关：方形槽 + 方形钮（构成主义不用胶囊） */
+[role='switch'] {
+  border-radius: 0 !important;
+  border: 2px solid var(--cv-ink) !important;
+}
+[role='switch'][data-state='checked'] {
+  background: var(--cv-wedge) !important;
+}
+[role='switch'] > * {
+  border-radius: 0 !important;
+}
+
+/* ============ 4d. 弹层 / 菜单 / Tooltip ============ */
+/* 弹层是"浮起来的纸"，用 6px 硬投影（唯一的投影）表示脱离纸面 */
+[data-radix-popper-content-wrapper] > *,
+[role='menu'],
+[role='dialog'],
+[role='tooltip'],
+[role='listbox'] {
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--cv-ink) !important;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+}
+[role='option'],
+[role='menuitem'] {
+  border-radius: 0 !important;
+}
+[role='option'][data-highlighted],
+[role='menuitem'][data-highlighted],
+[role='option']:hover,
+[role='menuitem']:hover {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}
+[role='option'][data-highlighted] svg,
+[role='menuitem'][data-highlighted] svg,
+[role='option']:hover svg,
+[role='menuitem']:hover svg {
+  color: var(--cv-on-wedge) !important;
+}
+/* 宿主的滑动高亮层在整行红底上会盖一块灰，这里关掉 */
+[data-modern-glide-highlight] {
+  display: none !important;
+}

@@ -1,0 +1,10 @@
+[plugin]
+enabled = true
+config_version = "0.1.0"
+
+[appearance]
+accent = "red"
+paper = "bone"
+wedge = "on"
+density = "compact"
+motion = "full"

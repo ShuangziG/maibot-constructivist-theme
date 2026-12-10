@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.bak
+*.bak_*
+*.orig
+.vscode/
+.idea/

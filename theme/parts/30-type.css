@@ -1,0 +1,161 @@
+/* 构成主义主题：排版与收尾（30-type）
+ * 滚动条 / 表格 / 链接 / 聊天气泡 / 细节兜底。
+ */
+
+/* ============ 6. 滚动条：方形，墨轨纸底 ============ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cv-paper-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cv-ink);
+  border-radius: 0 !important;
+  border: 2px solid var(--cv-paper-2);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cv-wedge);
+}
+::-webkit-scrollbar-corner {
+  background: var(--cv-paper-2);
+}
+
+/* ============ 7. 表格：墨底反白表头 + 斑马斜纹 ============ */
+table {
+  border-collapse: collapse;
+}
+/* 表头：整条墨底纸字，像海报顶部的通栏 */
+thead th {
+  background: var(--cv-ink) !important;
+  color: var(--cv-paper) !important;
+  border-bottom: 3px solid var(--cv-ink) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+tbody td,
+tbody th {
+  border-bottom: 1px solid var(--cv-ink-2) !important;
+}
+/* 偶数行铺淡斜纹：不用灰色块，用线 */
+tbody tr:nth-child(even) {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--cv-ink) 7%, transparent) 6px 7.5px
+  );
+}
+tbody tr:hover {
+  background: var(--cv-paper-2) !important;
+  background-image: none !important;
+  box-shadow: inset 5px 0 0 var(--cv-wedge);
+}
+caption {
+  color: var(--cv-ink-2) !important;
+  text-align: left;
+}
+
+/* ============ 8. 链接与文字语义 ============ */
+/* 红色只做填充，不做正文文字色：链接用墨色 + 红下划线 */
+[data-dashboard-main='true'] a:not(.dashboard-button):not([role='button']) {
+  color: var(--cv-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--cv-wedge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+[data-dashboard-main='true'] a:not(.dashboard-button):not([role='button']):hover {
+  background: var(--cv-wedge);
+  color: var(--cv-on-wedge) !important;
+  text-decoration: none;
+}
+/* 分隔线：一粗一细的双线 —— 构成主义排版里区分"节"与"条"的常用手法 */
+hr,
+[data-dashboard-separator='true'] {
+  border: 0 !important;
+  border-top: 3px solid var(--cv-ink) !important;
+  border-bottom: 1px solid var(--cv-ink) !important;
+  height: 7px;
+  background: transparent !important;
+}
+code,
+kbd,
+samp,
+pre {
+  border-radius: 0 !important;
+  background: var(--cv-paper-2) !important;
+  color: var(--cv-ink) !important;
+  border: 0;
+  font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+}
+pre {
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+}
+blockquote {
+  border-left: 6px solid var(--cv-wedge) !important;
+  color: var(--cv-ink) !important;
+  background: transparent !important;
+}
+
+/* ============ 9. 聊天气泡：直角，发出方红底白字 ============ */
+[data-chat-bubble='true'],
+.chat-bubble {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+  color: var(--cv-ink) !important;
+}
+[data-chat-bubble='true'][data-outgoing='true'],
+.chat-bubble--outgoing {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}
+
+/* ============ 10. 细节兜底 ============ */
+/* 进度条：方形槽，槽底斜纹，红填充上压一道深色斜纹（像印刷套色错位） */
+[role='progressbar'],
+progress {
+  border-radius: 0 !important;
+  background-color: var(--cv-paper-2) !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--cv-ink) 12%, transparent) 5px 6.5px
+  ) !important;
+  border: 2px solid var(--cv-ink) !important;
+}
+[role='progressbar'] > *,
+[role='progressbar'] > * > * {
+  border-radius: 0 !important;
+  background-color: var(--cv-wedge) !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, #15120F 22%, transparent) 5px 6.5px
+  ) !important;
+}
+/* 骨架屏 / 加载态：斜线纹代替半透明闪烁 */
+[data-skeleton='true'],
+.skeleton {
+  border-radius: 0 !important;
+  background: var(--cv-paper-2) !important;
+  animation: none !important;
+}
+/* 选中文字：红底白字 */
+::selection {
+  background: var(--cv-wedge);
+  color: var(--cv-on-wedge);
+}
+/* 状态灯：圆是构成主义的第二个母题，灯保留正圆 */
+[data-status-dot='true'],
+[data-observation-status-dot='true'] {
+  border-radius: 50% !important;
+}
+/* 图片：直角（头像已在 00-shell 单独放行） */
+img:not([class*='rounded-full']) {
+  border-radius: 0 !important;
+}

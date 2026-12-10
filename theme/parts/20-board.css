@@ -1,0 +1,323 @@
+/* 构成主义主题：看板层（20-board）
+ * 麦麦观察首页 / 机器人管理 / 桌宠页共用的展示栏目。
+ * 模块 = 一块印刷板：白底、2px 墨线、左上角一枚红楔标记。
+ */
+
+/* ============ 5. 看板模块 ============ */
+[data-board-module='true'] {
+  position: relative;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+  background-image: none !important;
+}
+/* 左上角红楔：模块的"题眼"，朝右下的实心三角 */
+[data-board-module='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--cv-wedge);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
+}
+[data-board-module='true'][data-editing='true']::before {
+  display: none;
+}
+[data-board-screen='true'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* 英文代号眉标：宽字距大写小字，前缀 // */
+[data-board-module-label='true'] {
+  align-items: baseline;
+  gap: 0.5rem;
+  /* 窄卡片里让标题横幅整条掉到第二行，而不是被眉标挤断 */
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+}
+[data-board-module-code='true'],
+[data-board-rule-code='true'] {
+  display: inline !important;
+  color: var(--cv-ink-2) !important;
+  font-family: var(--cv-heavy) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+}
+[data-board-module-code='true']::before,
+[data-board-rule-code='true']::before {
+  content: '// ';
+  color: var(--cv-wedge) !important;
+}
+/* 中文标题：粗体 */
+[data-board-module-title='true'] {
+  color: var(--cv-ink) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+}
+[data-board-rule-line='true'] {
+  border-top: 2px solid var(--cv-ink) !important;
+  border-bottom: 0 !important;
+}
+/* 大数字：超粗等宽数字 */
+[data-board-number='true'] {
+  font-family: var(--cv-heavy) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900 !important;
+  letter-spacing: -0.01em;
+}
+@container board (min-width: 56rem) {
+  [data-observation-usage-big='true'] > [data-board-number='true'] {
+    font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem) !important;
+  }
+}
+[data-observation-usage-big='true'] > [data-board-number='true'],
+[data-stats-kpi='true'] > [data-board-number='true'] {
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+[data-stats-kpi='true'] > [data-board-number='true'] {
+  font-size: 1.75rem !important;
+}
+[data-stats-kv='true'] {
+  align-items: baseline;
+}
+[data-stats-kv='true'] > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-stats-kv='true'] > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-observation-usage-small='true'] > [data-board-number='true'] {
+  font-weight: 900 !important;
+}
+[data-board-label='true'] {
+  color: var(--cv-ink-2) !important;
+}
+
+/* ============ 5b. 麦麦观察首页部件 ============ */
+/* 运行状态大字：超粗。stopped 原生用 destructive 红，这里也用红（只有一种红） */
+[data-observation-hero] {
+  font-family: var(--cv-heavy) !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+}
+[data-observation-hero='running'] {
+  color: var(--cv-ink) !important;
+}
+[data-observation-hero='stopped'] {
+  color: var(--cv-wedge) !important;
+}
+[data-observation-hero='unknown'] {
+  color: var(--cv-ink-2) !important;
+}
+/* 资讯行：墨线分隔，未读点方形 */
+[data-observation-news-row='true'] {
+  border-bottom: 2px solid var(--cv-ink) !important;
+}
+[data-observation-news-row='true'] > span[data-unread] {
+  border-radius: 0 !important;
+  background: var(--cv-paper-2) !important;
+}
+[data-observation-news-row='true'] > span[data-unread='true'] {
+  background: var(--cv-wedge) !important;
+}
+[data-home-news-label='true'] {
+  color: var(--cv-ink-2) !important;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+[data-home-news-label='true']::before {
+  content: '// ';
+  color: var(--cv-wedge) !important;
+}
+[data-home-news-next='true'],
+[data-observation-version-value='true'] {
+  font-family: var(--cv-heavy);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+[data-observation-versions='true'] {
+  border-right: 2px solid var(--cv-ink) !important;
+}
+/* 用量分区：墨线分隔 */
+[data-observation-usage-big='true'] {
+  border-right: 2px solid var(--cv-ink) !important;
+}
+[data-observation-usage-small='true']:nth-of-type(3),
+[data-observation-usage-small='true']:nth-of-type(4),
+[data-observation-cache-row='true'] {
+  border-bottom: 2px solid var(--cv-ink) !important;
+}
+[data-observation-cache-row='true']:last-child {
+  border-bottom: 0 !important;
+}
+/* 模型占比条与色点：方形 */
+[data-observation-model-bar='true'],
+[data-observation-model-dot] {
+  border-radius: 0 !important;
+}
+/* 统计周期拨杆：方形凹槽 + 墨底反白当前档 */
+[data-observation-period='true'] {
+  border-radius: 0 !important;
+  background: var(--cv-paper-2) !important;
+  border: 2px solid var(--cv-ink) !important;
+  box-shadow: none !important;
+}
+[data-observation-period-thumb='true'] {
+  border-radius: 0 !important;
+  background: var(--cv-ink) !important;
+  box-shadow: none !important;
+  transition: transform 160ms var(--cv-mech) !important;
+}
+[data-observation-period='true'] > button {
+  color: var(--cv-ink-2) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-observation-period='true'] > button[aria-checked='true'] {
+  color: var(--cv-paper) !important;
+}
+[data-observation-period='true'] > button:focus-visible {
+  border-radius: 0 !important;
+  outline: 3px solid var(--cv-wedge) !important;
+  outline-offset: -3px;
+}
+/* 卡片标题条上的小图标键：可点，所以切角 */
+[data-observation-card-action='true'] {
+  border-radius: 0 !important;
+  color: var(--cv-ink-2) !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cv-cut)), calc(100% - var(--cv-cut)) 100%, 0 100%);
+}
+[data-observation-card-action='true']:hover {
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+}
+/* 一言引号 */
+[data-observation-quote-text='true'] {
+  font-family: var(--cv-heavy) !important;
+}
+/* 编辑态：虚线描边用墨，拖动中铺 45° 斜线纹 */
+[data-board-module='true'][data-editing='true'] {
+  outline: 2px dashed var(--cv-ink) !important;
+  outline-offset: 4px;
+}
+[data-board-module='true'][data-dragging='true'] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--cv-ink) 22%, transparent) 5px 6.5px
+  ) !important;
+}
+/* 宽度档 / 移除键：方形；选中档墨底反白 */
+[data-observation-card-sizes='true'] > button,
+[data-observation-card-remove='true'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cv-panel) !important;
+  color: var(--cv-ink) !important;
+  border: 2px solid var(--cv-ink) !important;
+}
+[data-observation-card-sizes='true'] > button[aria-pressed='true'] {
+  background: var(--cv-ink) !important;
+  color: var(--cv-paper) !important;
+}
+/* 卡片库 */
+[data-observation-library='true'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cv-panel) !important;
+  background-image: none !important;
+  border: 2px solid var(--cv-ink) !important;
+}
+[data-observation-library-list='true'] > li {
+  border-bottom: 2px solid var(--cv-ink) !important;
+}
+[data-observation-library-name='true'] span {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ============ 5c. 图表 ============ */
+/* 数据色已在 preamble 里定死（红 + 墨阶）。这里只处理形状：
+   柱条方形；**不要**刷 recharts 的悬停光标带（淡色 rect）——
+   那是工具元素，刷成实心墨会让"鼠标放上去柱子消失"。 */
+.recharts-rectangle {
+  rx: 0;
+  ry: 0;
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--cv-ink) !important;
+}
+.recharts-cartesian-grid line {
+  stroke: var(--cv-paper-2) !important;
+}
+/* 占比条分段：方形，红 + 墨阶由 token 给 */
+[style*='--stats-series-']:not([style*='width']) {
+  border-radius: 0 !important;
+}
+
+/* ============ 5d. 构成装饰：让版面有"印刷品"的层次 ============ */
+/* 斜纹是构成主义海报的第二种"灰"：不用半透明，用线。
+   浓度统一压在 8%~12%，只做底纹，不参与信息层级。 */
+[data-observation-usage-big='true'],
+[data-stats-kpi='true'] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--cv-ink) 9%, transparent) 6px 7.5px
+  );
+}
+/* 模块标题：墨底纸字的横幅，右端斜切 —— 海报里最常见的条幅 */
+[data-board-module-title='true'] {
+  display: inline-block;
+  padding: 0.125rem 0.875rem 0.125rem 0.375rem;
+  background: var(--cv-ink);
+  color: var(--cv-paper) !important;
+  /* 横幅不许断行：断成竖排或被截成"运…"都很难看，宁可整条掉到第二行 */
+  white-space: nowrap;
+  flex-shrink: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+}
+/* 模块右上角一枚墨方块：与左上红楔对角呼应，标题条因此有了"版面骨架" */
+[data-board-module='true']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--cv-ink);
+  pointer-events: none;
+}
+[data-board-module='true'][data-editing='true']::after {
+  display: none;
+}
+/* 资讯行悬停：斜纹扫过 */
+[data-observation-news-row='true']:hover {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--cv-ink) 10%, transparent) 5px 6.5px
+  );
+}
+/* 卡片库条目：悬停左红条（与列表行同一套反馈） */
+[data-observation-library-list='true'] > li:hover {
+  box-shadow: inset 6px 0 0 var(--cv-wedge);
+}
