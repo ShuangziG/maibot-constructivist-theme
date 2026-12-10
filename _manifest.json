@@ -1,20 +1,14 @@
 {
   "manifest_version": 2,
-  "id": "local.constructivist-theme",
-  "version": "0.1.0",
+  "id": "constructivist-theme",
   "name": "构成主义主题",
-  "description": "构成主义 WebUI 主题：红楔攻打白军的构图语言，三色纪律，直角粗线，半调网点",
+  "version": "0.1.0",
+  "description": "MaiBot Dashboard 的注入式 WebUI 主题：以《以红楔攻打白军》的构图语言——米纸底、炭黑墨柱、单一朱红，圆角归零、阴影归零、只用 2px 实线分隔；含斜切柱条、圆盘仪表、看板 № 编号等构成层。五个外观开关（accent/paper/wedge/density/motion）热重注入，只在官方风格为「现代」时生效。",
   "author": {
-    "name": "local",
+    "name": "Evil双子",
     "url": "https://github.com/ShuangziG"
   },
   "license": "MIT",
-  "urls": {
-    "repository": "https://github.com/ShuangziG/maibot-constructivist-theme",
-    "homepage": "https://github.com/ShuangziG/maibot-constructivist-theme",
-    "documentation": "https://github.com/ShuangziG/maibot-constructivist-theme/blob/main/README.md",
-    "issues": "https://github.com/ShuangziG/maibot-constructivist-theme/issues"
-  },
   "host_application": {
     "min_version": "1.4.0",
     "max_version": "1.99.99"
@@ -24,6 +18,7 @@
     "max_version": "2.99.99"
   },
   "dependencies": [],
+  "plugin_type": "extension",
   "capabilities": [
     "declarative_basic"
   ],
@@ -36,8 +31,15 @@
   "display": {
     "icon": {
       "type": "local",
-      "value": "icon.svg"
+      "value": "icon.svg",
+      "fallback": "palette",
+      "background": "#E8E1CF"
     }
   },
-  "plugin_type": "extension"
+  "urls": {
+    "repository": "https://github.com/ShuangziG/maibot-constructivist-theme",
+    "homepage": "https://github.com/ShuangziG/maibot-constructivist-theme",
+    "documentation": "https://github.com/ShuangziG/maibot-constructivist-theme/blob/main/README.md",
+    "issues": "https://github.com/ShuangziG/maibot-constructivist-theme/issues"
+  }
 }

@@ -73,7 +73,7 @@ motion  = "full"              # full / calm（关掉全部过渡与入场）
 
 ```
 constructivist-theme/
-├─ _manifest.json          清单（id=local.constructivist-theme, version=0.1.0）
+├─ _manifest.json          清单（id=constructivist-theme, version=0.1.0）
 ├─ config.toml             配置
 ├─ LICENSE                 MIT
 ├─ README.md               本文档
