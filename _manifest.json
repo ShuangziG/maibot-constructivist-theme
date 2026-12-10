@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "id": "constructivist-theme",
   "name": "构成主义主题",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MaiBot Dashboard 的注入式 WebUI 主题：以《以红楔攻打白军》的构图语言——米纸底、炭黑墨柱、单一朱红，圆角归零、阴影归零、只用 2px 实线分隔；含斜切柱条、圆盘仪表、看板 № 编号等构成层。五个外观开关（accent/paper/wedge/density/motion）热重注入，只在官方风格为「现代」时生效。",
   "author": {
     "name": "Evil双子",
