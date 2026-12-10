@@ -9,31 +9,56 @@
  *
  * 纪律：
  * - 只有纸 / 墨 / 楔红 / 白四色；红只做填充，不做文字色（红底上的字恒为白）。
- * - 装饰不许压文字：侧栏肌理走 background 多层，不占伪元素、不改宿主定位
- *   （侧栏可能是 fixed，改 position 会破坏布局）。
+ * - 装饰不许压文字：侧栏肌理走 background 多层；圆盘与红楔用伪元素，
+ *   但 z-index:-1 落在内容之下（宿主侧栏自带 position:relative + z-index:20，
+ *   已是层叠上下文，不需要改它的定位）。
  * - 静态容器保持直角；圆只出现在仪表盘这一处。
  */
 
-/* ============ 1. 侧栏：斜切柱条 + 底部配重块 + 圆盘仪表 ============ */
-/* 墨柱此前是死黑一整条。三层背景叠上去：斜条肌理自上而下渐显，
- * 底部压一条更深的配重块，配重块上方立一只白盘仪表，红楔从左上方刺入盘心。
- * 内容少时底部留白，这些构成正好露出来；内容多时被盖住，不干扰阅读。
+/* ============ 1. 侧栏：斜切柱条 + 配重块 + 圆盘仪表 + 红楔 ============ */
+/* 墨柱此前是死黑一整条。背景层只管斜条肌理与底部配重块；圆盘和红楔
+ * 用两个伪元素画 —— 楔形要的是「尖端扎进圆心、楔身穿出盘外」的三角形，
+ * 渐变给不了：对角渐变只能切出半框直角三角，顶点落在框的右上/左下角，
+ * 永远不在圆心；conic 扇形的外缘是弧不是尖。只有 clip-path 能画出真楔形。
  *
- * 图层顺序即声明顺序：**先声明的在上层**。红楔必须写在白盘之前，
- * 否则整枚楔形会被白盘盖掉（第一版就是这么写反的，只剩一点边角露出来）。 */
+ * 宿主侧栏自带 position:relative + z-index:20（已是层叠上下文），
+ * 伪元素给 z-index:-1 就落在「侧栏背景之上、内容之下」，不遮挡文字。
+ * ::before 画圆盘、::after 画楔形 —— 同为 -1 时按 DOM 顺序，::after 在上，
+ * 楔形才能盖住圆盘（写反会被白盘整个盖掉）。 */
 html[data-cv-wedge='on'] [data-observation-sidebar='true'] {
   background:
     /* 配重块：比墨柱更深的一截，压住整列 */
     linear-gradient(to top, #0A0806 0, #0A0806 2.5rem, transparent 2.5rem) left bottom / 100% 100% no-repeat,
-    /* 红楔：从左上方刺入白盘，尖端扎在盘心。
-       框的右下角对齐圆心（right 3.5rem bottom 6rem），to bottom right 的
-       三角正好以右下角为尖端 —— 楔身从圆盘左上角外侧一路劈进来，穿出盘外。 */
-    linear-gradient(to bottom right, var(--cv-wedge) 50%, transparent 50%) right 3.5rem bottom 6rem / 7rem 7rem no-repeat,
-    /* 圆盘仪表：白盘（被红楔刺穿的那个白圆） */
-    radial-gradient(circle at 50% 50%, var(--cv-on-wedge) 0, var(--cv-on-wedge) 2.5rem, transparent 2.55rem) right 1rem bottom 3.5rem / 5rem 5rem no-repeat,
     /* 斜切柱条：整列肌理 */
     repeating-linear-gradient(-45deg, transparent 0 15px, color-mix(in srgb, #E8E1CF 5%, transparent) 15px 17px),
     var(--cv-side-bg) !important;
+}
+/* 圆盘仪表：被红楔刺穿的那个白圆。圆心 = 距右 3.5rem、距底 6rem */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']::before {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  bottom: 3.5rem;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--cv-on-wedge);
+  z-index: -1;
+  pointer-events: none;
+}
+/* 红楔：左上是楔尾，右下角是尖端 —— 尖端正对圆心，楔身从圆盘左上角外侧劈进来。
+   长宽比 2:1（8rem × 4rem），细长才有穿刺的力量感。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']::after {
+  content: '';
+  position: absolute;
+  right: 3.5rem;
+  bottom: 6rem;
+  width: 8rem;
+  height: 4rem;
+  background: var(--cv-wedge);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  z-index: -1;
+  pointer-events: none;
 }
 
 /* ============ 2. 看板模块：编号系统 ============ */
