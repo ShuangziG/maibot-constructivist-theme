@@ -6,3 +6,6 @@ __pycache__/
 *.orig
 .vscode/
 .idea/
+
+# 运行时配置：由 Runner 首次加载时按 et_config.py 的模型自动生成，不进仓库
+/config.toml
