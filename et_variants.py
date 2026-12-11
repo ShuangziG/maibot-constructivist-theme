@@ -170,9 +170,17 @@ def _color_block(c: dict[str, str], wedge: str, *, light: bool) -> str:
         f"--color-ring:{hex_to_hsl(wedge)} !important;"
         + charts
         # 看板层
-        # 看板图表两色：1=楔红 2=墨（同上，深色下 ink 是米白，不会和深底糊在一起）
-        + f"--board-chart-1:{hex_to_hsl(wedge)} !important;"
-        f"--board-chart-2:{hex_to_hsl(ink)} !important;"
+        # 图表序列色必须给**完整颜色值**，不能给裸 HSL 分量：
+        # 宿主把 --board-chart-* 直接当 SVG 颜色用（stroke / fill / tick.fill），
+        # 给分量时属性非法 —— fill 回退成黑、stroke 直接被丢弃。
+        # 浅色下这恰好"看着正常"（黑），深色下整条就看不见了。
+        #
+        # 两色序列（Token消耗：输入=1 / 输出=2）在两种模式下都是「一深一红」，
+        # 保证同一张图里两条永远分得开：
+        #   浅色  1=墨(#15120F)      2=楔红
+        #   深色  1=楔红             2=纸白(ink 翻成米白)
+        + f"--board-chart-1:{wedge if not light else ink} !important;"
+        f"--board-chart-2:{ink if not light else wedge} !important;"
         f"--board-chart-grid:{hex_to_hsl(paper2)} !important;"
         f"--board-chart-axis:{hex_to_hsl(ink)} !important;"
         f"--board-chart-ink:{hex_to_hsl(ink2)} !important;"
@@ -292,6 +300,7 @@ def build_preamble(variant: dict[str, Any]) -> str:
             f"--cv-paper:{c['paper']};--cv-paper-2:{c['paper2']};"
             f"--cv-panel:{c['panel']};"
             f"--cv-ink:{c['ink']};--cv-ink-2:{c['ink2']};"
+            f"--cv-on-ink:{c['panel']};"
             f"--cv-line:{c['ink']};"
         )
 

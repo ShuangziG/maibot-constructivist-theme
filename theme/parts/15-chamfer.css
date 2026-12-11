@@ -268,7 +268,7 @@
   --cv-face: var(--cv-ink);
   --cv-fill: var(--cv-wedge);
   background: var(--cv-ink) !important;
-  color: var(--cv-on-wedge) !important;
+  color: var(--cv-on-ink) !important;
   font-weight: 800 !important;
 }
 [role='tablist'] [role='tab'][data-state='active']::before,
@@ -304,7 +304,7 @@
   border-radius: 0 !important;
   box-shadow: none !important;
   background: var(--cv-ink) !important;
-  color: var(--cv-on-wedge) !important;
+  color: var(--cv-on-ink) !important;
   font-weight: 800 !important;
   clip-path: polygon(
     0 0,

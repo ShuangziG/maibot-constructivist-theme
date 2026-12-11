@@ -19,7 +19,7 @@ try:
 except ImportError:  # 平铺加载兜底（真机 Runner 是包式加载）
     from et_variants import DEFAULTS
 
-SUPPORTED_CONFIG_VERSION = "1.0.0"  # 与 _manifest.json 的 version 保持同步
+SUPPORTED_CONFIG_VERSION = "1.0.1"  # 与 _manifest.json 的 version 保持同步
 
 
 class PluginSectionConfig(PluginConfigBase):

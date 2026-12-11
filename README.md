@@ -14,7 +14,13 @@
 以及 `КЛИНОМ · КРАСНЫМ · БЕЙ · БЕЛЫХ` 四处俄文。空态不是一行灰字，
 而是一枚楔形构图；图表的柱是斜切的红黑交替；看板有完整的版心骨架。
 
-<a href="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png"><img src="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png" width="880" alt="构成主义主题下的 MaiBot WebUI 首页"></a>
+**浅色 · 米纸**
+
+<a href="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png"><img src="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png" width="880" alt="构成主义主题下的 MaiBot WebUI 首页（浅色 · 米纸）"></a>
+
+**深色 · 炭黑**
+
+<a href="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-dark.png"><img src="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-dark.png" width="880" alt="构成主义主题下的 MaiBot WebUI 首页（深色 · 炭黑）"></a>
 
 ## 安装
 
