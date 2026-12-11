@@ -52,8 +52,10 @@ body {
 /* 圆是构成主义的第二个母题：图片头像与状态点保留正圆，其余一律直角 */
 img[class*='rounded-full'],
 img[class*='rounded-[50%]'],
-[data-observation-avatar='true'],
-[data-dashboard-avatar='true'] {
+[data-conversation-avatar='true'],
+[data-message-avatar='true'],
+[data-mobile-chat-avatar='true'],
+[data-observation-stack-avatar='true'] {
   border-radius: 50% !important;
 }
 /* 阴影清零 */
@@ -160,13 +162,31 @@ img[class*='rounded-[50%]'],
   background: var(--cv-wedge) !important;
   color: var(--cv-on-wedge) !important;
 }
-/* 分区标题：宽字距大写眉标 */
+/* 分区标题：宽字距大写眉标
+ *
+ * 注意：宿主把「设置」分组的**翻页按钮**（上一页/下一页）也挂着
+ * data-observation-section-title，且是 absolute 居中定位（left-1/2
+ * -translate-x-1/2）。这些排版属性会把按钮撑宽、并让 40-construct 的
+ * ::before 红方块长到箭头上，压住品牌区的折叠键。
+ * 所以按钮类的一律还原本来的紧凑排版，只给真正的标题文字用眉标。 */
 [data-observation-section-title='true'] {
   color: var(--cv-side-mute) !important;
   text-transform: uppercase;
   letter-spacing: 0.16em !important;
   font-size: 0.6875rem !important;
   font-weight: 700 !important;
+}
+/* 翻页按钮：不参与眉标排版（它们是 [data-observation-section-title] 的 button） */
+button[data-observation-section-title='true'] {
+  letter-spacing: 0 !important;
+  font-size: 0.625rem !important;
+  font-weight: 700 !important;
+  min-width: 1.25rem;
+}
+/* 分页控件组（含两个箭头 + "n/m" 文本）：给足与品牌区之间的净空，
+ * 且不参与 red-square 装饰 —— 箭头本身就是图形，再加方块会糊成一团。 */
+[data-observation-settings='true'] [role='group'] {
+  gap: 0.125rem !important;
 }
 /* 侧栏里的输入框 / 按钮跟随墨柱（底色恒定，不跟主题走）。
    选择器要把 :not([type=...]) 复制一遍：10-controls.css 的通用 input 规则
@@ -209,7 +229,11 @@ img[class*='rounded-[50%]'],
 }
 [data-observation-logo-mark='true'] > span { flex: 1 1 0 !important; background: var(--cv-side-ink) !important; }
 [data-observation-logo-mark='true'] > span:first-child { background: var(--cv-wedge) !important; }
+/* 通风条不再整条藏掉：50-plakat.css 把它改成印刷网点。
+   折叠态（图标轨）空间不够，才隐藏 —— 那里正是翻页键所在，
+   留着会挤掉按钮，与「设置 1/4」叠在一起。 */
 [data-observation-brand-vent='true'] { display: none !important; }
+[data-observation-brand='true']:not([data-observation-collapsed]) [data-observation-brand-vent='true'] { display: none !important; }
 [data-observation-rule='true'] {
   background: var(--cv-side-line) !important;
   border-color: var(--cv-side-line) !important;

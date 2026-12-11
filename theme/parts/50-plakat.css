@@ -1,0 +1,477 @@
+/* 构成主义主题：宣传画层（50-plakat）
+ *
+ * 对标概念图 SVG（96419f7a…svg）里"撑起画面密度"的四组东西：
+ *   A. 空态宣传画 —— 概念图整页就是一枚大构图，宿主空态只有一行灰字；
+ *   B. 图表构成化 —— 斜切柱 + 4-6 虚线网格 + 8px 墨色基线（概念图"ОБЪЁМ · 产量"）；
+ *   C. 看板版心骨架 —— 刊头线、分栏线、模块头、色调块（概念图 right 栏）；
+ *   D. 品牌刊头 —— 红方块 + 两格墨白条 + 通风网格（概念图顶栏 УПРАВЛЕНИЕ）。
+ *
+ * 色值直接取自 SVG，与 preamble 同源：
+ *   纸 #E8E1CF / 纸2 #DCD3BD / 面板 #F6F2E8 / 墨 #15120F / 楔红 #D12B1E
+ *
+ * 纪律（与 40-construct.css 一致）：
+ * - 只用 var(--cv-*)：preamble 是唯一真相来源，换纸色/楔红时本层跟着走；
+ * - 装饰用伪元素 + z-index:-1，或纯 background 多层，不压文字；
+ * - 全部挂在 html[data-cv-wedge='on'] 下 —— 与红楔构图同进退；
+ * - 静态容器不给圆角：本层唯一的圆仍是仪表盘那处。
+ */
+
+/* ============ A. 空态宣传画 ============ */
+/* 三个空态钩子（侧栏会话空、卡片库空、看板空）都只是"一行灰字"。
+ * 概念图里留白处从来不是空的，而是压着一枚楔形构图。
+ * 做法：伪元素画红楔 + 墨块 + 网点，文字压在上面成为"标语"。 */
+
+/* A1. 侧栏会话空态：窄（<204px），只放斜纹底 + 红斑 */
+[data-observation-empty='true'] {
+  position: relative;
+  isolation: isolate;
+  padding: 1.5rem 0.875rem !important;
+  color: var(--cv-side-mute) !important;
+  font-weight: 700 !important;
+  /* 侧栏空态窄（<204px）：字距压到 0.04em、字号 0.6563rem，
+     否则"暂无会话"这种 4 字会被字距挤成两行。 */
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  font-size: 0.6563rem !important;
+  line-height: 1.75 !important;
+  border-left: 3px solid var(--cv-side-line) !important;
+  margin: 0.5rem 0.25rem !important;
+}
+[data-observation-empty='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 5px,
+      color-mix(in srgb, #E8E1CF 7%, transparent) 5px 6.5px),
+    linear-gradient(to bottom left, color-mix(in srgb, var(--cv-wedge) 22%, transparent) 50%, transparent 50%) right top / 4rem 2.25rem no-repeat;
+  pointer-events: none;
+}
+
+/* A2. 卡片库空态 / 提示：横向长条，左侧红楔 + 编号眉标 */
+[data-observation-library-empty='true'] {
+  position: relative;
+  isolation: isolate;
+  padding: 1.125rem 1rem 1.125rem 2.5rem !important;
+  color: var(--cv-ink) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.65 !important;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-panel) !important;
+  margin: 0.5rem 0 !important;
+}
+[data-observation-library-empty='true']::before {
+  content: 'ПУСТО';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  background: var(--cv-wedge);
+  color: var(--cv-on-wedge);
+  font-family: var(--cv-heavy);
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  pointer-events: none;
+}
+/* 卡片库提示文字：降为次要墨，避免与空态抢注意力 */
+[data-observation-library-hint='true'] {
+  color: var(--cv-ink-2) !important;
+}
+
+/* A3. 看板空态：主区整块留白，画一整枚"宣传画" —— 红楔从左下突入、墨块托底、网点阶梯 */
+[data-observation-board-empty='true'] {
+  position: relative;
+  isolation: isolate;
+  margin: auto;
+  /* 上下留白 = 角上红楔/墨块的高度，标语落在中间安全区，不被三角压住 */
+  padding: 5.5rem 2rem !important;
+  color: var(--cv-ink) !important;
+  font-family: var(--cv-heavy) !important;
+  font-size: 1.125rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  text-align: center;
+  border: 2px solid var(--cv-ink) !important;
+  background: var(--cv-paper) !important;
+  max-width: 44rem;
+}
+/* 网点阶梯：三档浓度，斜切平行四边形（直接照抄 SVG 的 polygon 角度） */
+[data-observation-board-empty='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* 三档浓度网点：pattern 10px（与 SVG 的 dotsL/M/H 一致），必须 repeat。
+     三块不是纵向分栏 —— 概念图里是「斜切平行四边形」依次右移下移，
+     所以每块用 linear-gradient(160deg) 切出斜边，再靠 background-position
+     错位叠成阶梯；块与块的斜边在同一角度上，读起来才是一条斜线。 */
+  background:
+    /* 高浓度：最右、最低 */
+    radial-gradient(circle at center, color-mix(in srgb, var(--cv-ink) 40%, transparent) 1.7px, transparent 1.9px) 0 0 / 10px 10px repeat,
+    /* 中浓度：居中 */
+    radial-gradient(circle at center, color-mix(in srgb, var(--cv-ink) 24%, transparent) 1.1px, transparent 1.3px) 0 0 / 10px 10px repeat,
+    /* 低浓度：最左、最高 */
+    radial-gradient(circle at center, color-mix(in srgb, var(--cv-ink) 13%, transparent) 0.7px, transparent 0.9px) 0 0 / 10px 10px repeat;
+  /* 两层 mask 相乘：
+     ① 阶梯：三块斜切平行四边形，右边留出下一块的起点（同角度斜边读成一条斜线）；
+     ② 净空带：中间 38%~62% 的高度整条挖空，网点不穿过标语文字。 */
+  -webkit-mask:
+    linear-gradient(to bottom, #000 0 32%, transparent 32% 68%, #000 68% 100%),
+    linear-gradient(160deg, #000 0 46%, transparent 46.5%) 62% 0 / 38% 100% no-repeat,
+    linear-gradient(160deg, #000 0 50%, transparent 50.5%) 34% 0 / 34% 100% no-repeat,
+    linear-gradient(160deg, #000 0 54%, transparent 54.5%) 0 0 / 40% 100% no-repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over;
+  mask:
+    linear-gradient(to bottom, #000 0 32%, transparent 32% 68%, #000 68% 100%),
+    linear-gradient(160deg, #000 0 46%, transparent 46.5%) 62% 0 / 38% 100% no-repeat,
+    linear-gradient(160deg, #000 0 50%, transparent 50.5%) 34% 0 / 34% 100% no-repeat,
+    linear-gradient(160deg, #000 0 54%, transparent 54.5%) 0 0 / 40% 100% no-repeat;
+  mask-composite: intersect, add, add, add;
+}
+/* 红楔 + 墨块：同一条对角线上指向彼此的两枚三角（00-shell 的同一构图语言，缩到卡片尺度） */
+[data-observation-board-empty='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* 红楔与墨块压在两角，尺寸收小 —— 11rem 时会顶到标语行，
+     这里压到 8rem，并把标语用 padding 抬到安全区。 */
+  background:
+    linear-gradient(to bottom left, var(--cv-wedge) 50%, transparent 50%) right bottom / 8rem 4.5rem no-repeat,
+    linear-gradient(to top right, var(--cv-ink) 50%, transparent 50%) left top / 5.5rem 3rem no-repeat;
+}
+/* 标语下的红线：概念图"构成主义控制台"标题下那条 8px 红条 */
+[data-observation-board-empty='true'] > * {
+  position: relative;
+}
+
+/* ============ B. 图表构成化 ============ */
+/* 概念图图表三要素：斜切柱（平行四边形）、虚线细网格、8px 墨色基线。
+ * recharts 的柱子是 <path class="recharts-rectangle">，CSS 无法把它剪成
+ * 平行四边形（clip-path 按元素框算，柱宽不同角度就不同）。
+ * 可行做法：整组柱子一致斜切 —— 用父级 <g> 上的 clip 不行，会对齐到框。
+ * 所以这里只做"柱顶切角"这个稳的：保留直角柱身，顶部切掉一角，
+ * 形成构成主义海报里常见的"断角柱"。斜切平行四边形由 C 组的装饰承担。 */
+html[data-cv-wedge='on'] [data-observation-chart='true'] .recharts-rectangle,
+html[data-cv-wedge='on'] [data-observation-chart='true'] .recharts-bar-rectangle path {
+  clip-path: polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 0 100%);
+}
+/* 网格：改为 4-6 虚线（SVG: stroke-dasharray 4 6），不再是淡淡的实线 */
+html[data-cv-wedge='on'] [data-observation-chart='true'] .recharts-cartesian-grid line {
+  stroke: var(--cv-ink) !important;
+  stroke-width: 1 !important;
+  stroke-dasharray: 4 6 !important;
+  stroke-opacity: 0.55 !important;
+}
+/* 轴线加粗到 3px：概念图基线是实心墨条 */
+html[data-cv-wedge='on'] [data-observation-chart='true'] .recharts-cartesian-axis-line {
+  stroke: var(--cv-ink) !important;
+  stroke-width: 3 !important;
+}
+/* 刻度文字：超粗窄体 + 宽字距，像印刷标注 */
+html[data-cv-wedge='on'] [data-observation-chart='true'] .recharts-cartesian-axis-tick-value {
+  font-family: var(--cv-heavy) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  fill: var(--cv-ink) !important;
+  text-transform: uppercase;
+}
+/* 图表外框：2px 墨线直角 */
+html[data-cv-wedge='on'] [data-observation-chart='true'] {
+  border-radius: 0 !important;
+}
+
+/* B1. 占比条：分段之间留墨缝，像印刷套色没对严 */
+html[data-cv-wedge='on'] [data-observation-model-bar='true'] {
+  border: 2px solid var(--cv-ink) !important;
+  height: 0.625rem !important;
+}
+html[data-cv-wedge='on'] [data-observation-model-row='true'] {
+  border-bottom: 1px solid var(--cv-ink) !important;
+  padding-block: 0.3125rem !important;
+}
+/* 模型色点：方形（只有仪表盘是圆） */
+html[data-cv-wedge='on'] [data-observation-model-dot='true'] {
+  border-radius: 0 !important;
+  border: 2px solid var(--cv-ink) !important;
+}
+
+/* ============ C. 看板版心骨架 ============ */
+/* 概念图 right 栏：整版被 2px 墨线切成格子，模块之间有分栏线。
+ * 宿主给了 frame / grid / divider / module-head / module-actions / tone 六个钩子，
+ * 主题此前一个都没用。 */
+html[data-cv-wedge='on'] [data-board-frame='true'] {
+  border: 2px solid var(--cv-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cv-panel) !important;
+}
+html[data-cv-wedge='on'] [data-board-grid='true'] {
+  border-radius: 0 !important;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--cv-ink) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--cv-ink) 12%, transparent) 1px, transparent 1px) !important;
+  background-size: 2rem 2rem !important;
+}
+html[data-cv-wedge='on'] [data-board-divider='true'] {
+  background: var(--cv-ink) !important;
+  border: 0 !important;
+  height: 2px !important;
+  opacity: 1 !important;
+}
+/* 模块头：墨底线，标题像栏目标题 */
+html[data-cv-wedge='on'] [data-board-module-head='true'] {
+  border-bottom: 2px solid var(--cv-ink) !important;
+  padding-bottom: 0.375rem !important;
+}
+html[data-cv-wedge='on'] [data-board-module-actions='true'] {
+  gap: 0.25rem !important;
+}
+/* 色调块：棱角化，红/墨两档 */
+html[data-cv-wedge='on'] [data-board-tone='true'] {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+}
+
+/* ============ D. 品牌刊头 ============ */
+/* 概念图顶栏：整块墨底 + 左侧红方块（带斜切尾） + 白字刊名。
+ * 品牌区钩子：brand / logo / logo-plate / logo-mark / brand-vent。 */
+html[data-cv-wedge='on'] [data-observation-brand='true'] {
+  position: relative;
+  padding-block: 0.5rem 0.625rem !important;
+  border-bottom: 2px solid var(--cv-side-line) !important;
+  /* 折叠键是品牌区里的 absolute 定位块（宿主给 .absolute.inset-x-0.bottom-0
+     的分隔线让位），这里补一层最小高度，保证折叠态下按钮不会和
+     下方「设置」分组的分页控件挤在同一像素带上。 */
+  min-height: 2.5rem;
+}
+/* 折叠态（图标轨，宽 --obs-rail-width ≈ 3.25rem）：品牌区是竖排，
+ * 折叠键在最下。给「设置」分组顶部留出 0.5rem 净空，
+ * 分页控件的 absolute 居中就不会压到按钮上。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] [data-observation-brand='true'] {
+  padding-bottom: 0.75rem !important;
+  margin-bottom: 0.5rem !important;
+  row-gap: 0.375rem !important;
+}
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] [data-observation-settings='true'] {
+  padding-top: 0.25rem !important;
+}
+/* 折叠键本体：方形键 + 红悬停（与其它 icon-key 一致），并抬到最上层，
+ * 任何情况下不被分页控件覆盖。 */
+html[data-cv-wedge='on'] [data-observation-brand='true'] [data-observation-icon-key='true'] {
+  position: relative;
+  z-index: 2;
+}
+/* 刊头红方块：品牌区左上角一枚实心红块，右下斜切 */
+html[data-cv-wedge='on'] [data-observation-logo-plate='true'] {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+  background: var(--cv-wedge) !important;
+  color: var(--cv-on-wedge) !important;
+  font-family: var(--cv-heavy) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+}
+/* 通风条：改成印刷网点（概念图顶栏的颗粒感），不再是 egal 条纹 */
+html[data-cv-wedge='on'] [data-observation-brand-vent='true'] {
+  background: none !important;
+  background-image: radial-gradient(circle at center, var(--cv-side-mute) 1px, transparent 1.2px) !important;
+  background-size: 6px 6px !important;
+  opacity: 0.55 !important;
+  height: 0.625rem !important;
+}
+
+/* ============ E. 侧栏模式灯 / 计数（顺带补上概念图的红斑） ============ */
+/* 模式灯：格方化，去掉胶囊圆角（圆只留给仪表盘） */
+html[data-cv-wedge='on'] [data-observation-mode-lamp='true'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: 0.4375rem !important;
+  height: 0.4375rem !important;
+  outline: 1px solid var(--cv-side-line);
+  outline-offset: 1px;
+}
+html[data-cv-wedge='on'] [data-observation-mode-label='true'] {
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  font-weight: 800 !important;
+}
+/* 会话计数：细墨框方徽章，等宽数字 */
+html[data-cv-wedge='on'] [data-observation-count='true'] {
+  font-family: var(--cv-heavy) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900 !important;
+  border: 1px solid var(--cv-side-line) !important;
+  border-radius: 0 !important;
+  padding-inline: 0.25rem !important;
+}
+
+/* ============ F. 窄屏收敛 ============ */
+@media (max-width: 719px) {
+  [data-observation-board-empty='true'] {
+    padding: 2.5rem 1rem !important;
+    font-size: 0.9375rem !important;
+  }
+  [data-observation-board-empty='true']::after {
+    background:
+      linear-gradient(to bottom left, var(--cv-wedge) 50%, transparent 50%) right bottom / 7rem 4rem no-repeat,
+      linear-gradient(to top right, var(--cv-ink) 50%, transparent 50%) left top / 4.5rem 2.5rem no-repeat;
+  }
+  [data-observation-library-empty='true'] {
+    padding-left: 2.25rem !important;
+  }
+}
+
+/* ============ G. 侧栏构成装饰（对标概念图 SVG 的左侧导航区） ============ */
+/* 概念图左栏在导航下方压着一整块构图：
+ *   <rect x18 y430 w168 h150 fill="url(#hatch)" opacity="0.5"/>   ← 斜纹块
+ *   <polygon 18,580 186,430 186,580 fill="#D12B1E"/>              ← 红三角（右下）
+ *   <circle cx150 cy520 r34 fill="#15120F"/>                       ← 黑圆
+ *   <polygon 18,430 186,430 18,580 fill="#E8E1CF"/>                ← 纸色三角（左上遮罩）
+ *   <text № 1924>                                                  ← 编号
+ *   <text КОНТРОЛЬ rotate(90)> + <rect x30 y640 w8 h250>           ← 竖排标语 + 立柱
+ *
+ * 现在主题只有 bottom 处一个圆盘 + 一枚红楔（40-construct），
+ * 且被会话列表压住看不见。这里把这套构图真正落到侧栏。
+ *
+ * 实现位置：挂在侧栏的 **会话列表容器** 上（[data-observation-conversations]），
+ * 不挂在 aside 本身 —— aside 的 ::before/::after 已被圆盘/红楔占用。
+ * 用两枚伪元素分层：::before 画斜纹块+红三角+黑圆（背景层），
+ * ::after 画竖排标语立柱。都 z-index:-1 且 pointer-events:none，不压文字。
+ *
+ * 只在「展开态」出现：折叠态只剩 3.25rem 宽，画不下这套构图。
+ */
+
+/* 容器定位锚
+ *
+ * **不要**在这里写 isolation:isolate。
+ * 它会为 conversations 建一个独立层叠上下文，导致挂在它下面的
+ * z-index:-1 伪元素落到本元素背景之下、被侧栏墨柱吞掉 ——
+ * 这正是"点阵块 computed style 一切正常、画面上却完全看不见"的原因。
+ * 只保留 position:relative 当锚点即可。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']:not([data-collapsed='true']) [data-observation-conversations='true'] {
+  position: relative;
+}
+
+/* 构成装饰统一由 40-construct.css 的 aside::before / ::after 承担
+ * （斜纹块 + 红三角 + 黑圆 + № 1924）。这里不再重复画，
+ * 否则两套叠在一起会出现「白斑 + 红楔交叉」的错位感。 */
+
+/* ============ 参考稿图形的接入结论（重要，别重复踩坑） ============ */
+/*
+ * 用户提供的 Constructivist Poster CSS Replica（poster-ref/poster.html）
+ * 有 14 个图形元素。在侧栏（宽 206px）里逐一验证的结果：
+ *
+ * ✅ 已接入（见 40-construct.css）：
+ *      白圆 .large-circle、红楔 .large-red-triangle、斜纹底 texture、
+ *      右下黑三角 .bottom-left-triangle（缩小做角点缀）
+ *
+ * ❌ 放弃接入（做了但画面上不显示，已移除代码）：
+ *      点阵灰块 .gray-polygon / 细红箭头 .small-red-arrow /
+ *      黑条 .small-black-bar / 底部红线组 .left-lines-group
+ *
+ * 为什么放弃 —— 这是实测出来的边界，不是没试：
+ *
+ *   1. 【硬限制】一个元素只有 ::before 和 ::after 两个伪元素。
+ *      aside 的两个已被白圆和红楔吃掉；tools 的两个被竖排文字和编号吃掉；
+ *      只剩 conversations 的两个可用。
+ *
+ *   2. 【硬限制】挂在 conversations 上的 z-index:-1 伪元素画不出来。
+ *      即使实测 getComputedStyle 一切正常（尺寸 54×54、opacity 1、
+ *      background-image 有值、clip-path 正确），页面上依然完全不可见。
+ *      用红色探针（background 强制纯红 + z-index:5 + 去掉 clip-path）
+ *      也画不出来 —— 说明不是颜色问题、不是遮挡问题，
+ *      而是这个伪元素在该元素的层叠结构里根本没被绘制。
+ *      （已排除 isolation：那一刻 computed isolation 确实是 none。）
+ *
+ *   3. 【硬限制】多层 background 里，某一层想"只占一小块且重复排列"
+ *      做不到。no-repeat 会让 tile 变成整块、只画一颗点；
+ *      repeat 就会铺满整栏。要限范围只能靠 mask，
+ *      但 mask 作用于整个伪元素，会连带裁掉圆和楔。
+ *
+ * 结论：参考稿的"细碎装饰层"属于**独立 DOM 节点**才能表达的东西，
+ * 纯 CSS 注入（只能加样式、不能加元素）到这里就是天花板。
+ * 想继续做，需要改成往页面注入 <div>，而不是只注入 <style>。
+ *
+ * 保留下来的是海报最核心的视觉力量：圆与楔的咬合 + 编号 + 竖排俄文。
+ */
+
+/* 竖排 КОНТРОЛЬ + 立柱：挂在侧栏底部工具区（tools）的左侧 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']:not([data-collapsed='true']) [data-observation-tools='true'] {
+  position: relative;
+  border-top: 2px solid var(--cv-side-line) !important;
+  padding-top: 0.5rem !important;
+}
+/* 竖排 КОНТРОЛЬ：贴在装饰构图左侧，像概念图的立柱标语
+ * 字号 0.5625rem 太小（截图里几乎看不清），提到 0.8125rem 并加深色。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']:not([data-collapsed='true']) [data-observation-tools='true']::before {
+  content: 'КОНТРОЛЬ';
+  position: absolute;
+  left: 0.0625rem;
+  bottom: 4.5rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--cv-heavy);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--cv-side-mute);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 0;
+  line-height: 1;
+}
+/* 编号 № 1924：挂在 tools 的 ::after（圆与楔都被 aside 的伪元素占用，
+ * 这里另起一个，避免三方争伪元素）。字号一并放大。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']:not([data-collapsed='true']) [data-observation-tools='true']::after {
+  content: '№ 1924';
+  position: absolute;
+  /* 移到圆的正上方（圆顶 ≈ bottom 13.5rem），不再压在圆面上 */
+  right: 0.875rem;
+  bottom: 14.2rem;
+  font-family: var(--cv-heavy);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--cv-side-mute);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 0;
+  line-height: 1;
+}
+
+/* 操作员行：底部一条墨底分隔 + 头像位（概念图的 ОПЕРАТОР / 值班） */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']:not([data-collapsed='true']) [data-observation-settings='true']::after {
+  content: 'ОПЕРАТОР · 值班';
+  display: block;
+  margin-top: 0.5rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--cv-side-line);
+  font-family: var(--cv-heavy);
+  font-size: 0.5625rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--cv-side-mute);
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* 窄屏（<720px）隐藏这套装饰：侧栏本就窄，构图会压到文字 */
+@media (max-width: 719px) {
+  html[data-cv-wedge='on'] [data-observation-sidebar='true'] [data-observation-conversations='true']::before,
+  html[data-cv-wedge='on'] [data-observation-sidebar='true'] [data-observation-conversations='true']::after,
+  html[data-cv-wedge='on'] [data-observation-sidebar='true'] [data-observation-tools='true']::before,
+  html[data-cv-wedge='on'] [data-observation-sidebar='true'] [data-observation-settings='true']::after {
+    display: none !important;
+  }
+}

@@ -65,6 +65,7 @@
     }
     apply()
     syncCard()
+    syncPoster()
   }
 
   /* 首帧就落属性，避免先闪一下官方样式再切过来。
@@ -242,6 +243,77 @@
     )
   }
 
+  /* ---------------------------------------------------------------- 海报层 */
+
+  /* 侧栏的海报构图节点。样式全部写在 theme/parts/60-poster.css 里，这里只
+   * 负责三件事：选中时插上、取消时摘掉、React 重建侧栏 DOM 后自己长回来。
+   *
+   * 为什么需要节点：40-construct / 50-plakat 的实测结论是「一个元素只有
+   * ::before / ::after 两个伪元素，细碎装饰层属于独立 DOM 节点才能表达的
+   * 东西」。海报有 14 个图形 + 4 处俄文，伪元素不够用。
+   *
+   * 节点结构与 poster-ref/poster.html 一一对应，class 名就是 CSS 钩子；
+   * 改形状请改 60-poster.css，不要改这里的 class 名。 */
+  var POSTER_CLASS = 'cv-poster'
+  var POSTER_SHAPES = [
+    'p-black',
+    'p-circle',
+    'p-bl-tri',
+    'p-red',
+    'p-gray-poly tex',
+    'p-gray-bar tex',
+    'p-arrow',
+    'p-red-tri',
+    'p-black-bar',
+    'p-dot',
+  ]
+  var POSTER_GROUPS = {
+    'p-lines': ['l-red', 'l-black', 'l-vert', 'd1', 'd2', 'd3'],
+    'p-topright': ['w1', 'w2', 'w3', 'w4', 'hmark'],
+    'p-slashes': ['', ''],
+  }
+  var POSTER_TEXTS = [
+    ['p-t p-klinom', 'КЛИНОМ'],
+    ['p-t p-krasnym', 'КРАСНЫМ'],
+    ['p-t p-bey', 'БЕЙ'],
+    ['p-t p-belykh', 'БЕЛЫХ'],
+  ]
+
+  function buildPoster() {
+    var root = el('div', POSTER_CLASS)
+    root.setAttribute('aria-hidden', 'true')
+    POSTER_SHAPES.forEach(function (name) {
+      root.appendChild(el('i', name))
+    })
+    Object.keys(POSTER_GROUPS).forEach(function (group) {
+      var box = el('div', group)
+      POSTER_GROUPS[group].forEach(function (name) {
+        box.appendChild(el('i', name))
+      })
+      root.appendChild(box)
+    })
+    root.appendChild(el('div', 'p-box', 'БЕЛЫХ'))
+    POSTER_TEXTS.forEach(function (item) {
+      root.appendChild(el('span', item[0], item[1]))
+    })
+    return root
+  }
+
+  /* 幂等：已插就不重复插；未选中就把节点摘干净（否则 60-poster.css 的
+     wedge=off 规则一旦不匹配，俄文会以无样式纯文本露出来）。 */
+  function syncPoster() {
+    var sidebars = document.querySelectorAll('[data-observation-sidebar="true"]')
+    Array.prototype.forEach.call(sidebars, function (sidebar) {
+      var existing = sidebar.querySelector(':scope > .' + POSTER_CLASS)
+      if (!active()) {
+        if (existing) existing.remove()
+        return
+      }
+      if (existing) return
+      sidebar.insertBefore(buildPoster(), sidebar.firstChild)
+    })
+  }
+
   /* ---------------------------------------------------------------- 启动 */
 
   var scheduled = false
@@ -254,6 +326,7 @@
       if (document.hidden) return
       apply()
       ensureCard()
+      syncPoster()
     }, 180)
   }
 
@@ -261,6 +334,7 @@
     apply()
     watchNativeCardClicks()
     ensureCard()
+    syncPoster()
     if (active()) syncServerStyle(false)
     /* 宿主是 React 应用，路由切换会重建 DOM，卡片要能自己长回来 */
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true })

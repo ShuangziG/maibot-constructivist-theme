@@ -1,0 +1,368 @@
+/* 构成主义主题：海报叠加层（60-poster）
+ *
+ * 做法：**不翻侧栏底色**。原来的墨柱、斜条纹、配重块、КОНТРОЛЬ、№ 1924、
+ * ОПЕРАТОР、设置分组、工具栏全部保持原样，本层只往上面叠三样东西：
+ *   1. 三角 —— 海报的大黑三角（半透明，条纹透出来）、红色大三角、左下三角；
+ *   2. 圆 —— 海报的白圆（替换掉 40-construct 原来的白圆 + 红楔）；
+ *   3. 字 —— КЛИНОМ · КРАСНЫМ · БЕЙ · БЕЛЫХ，以及点阵灰块、红箭头、
+ *      线条组、白斜线、БЕЛЫХ 纹理框这些小细节。
+ *
+ * 为什么需要 JS：一个元素只有 ::before / ::after 两个伪元素，海报有 14 个
+ * 图形 + 4 处俄文，伪元素不够用（40-construct / 50-plakat 的实测结论）。
+ * 节点由本插件本来就注入的 cv-theme.js 插到侧栏里，样式全写在本文件。
+ *
+ * 黑底上的配色调整（海报原稿是纸底，搬到墨柱上必须换色，否则看不见）：
+ *   - 黑三角 / 左下三角 → 半透明浅色（rgba 纸色 7~10%），斜条纹整栏不断开；
+ *   - 黑条、黑线、点阵 → 换成纸白；
+ *   - КЛИНОМ / КРАСНЫМ / 竖排 БЕЛЫХ → 纸白（原稿是墨字，压墨底会消失）；
+ *   - 红只用 --cv-wedge（跟随插件的 accent 开关），红底上的字恒为白。
+ *
+ * 全部挂在 html[data-cv-wedge='on'] 下：关掉「红楔构图」时整层让位，
+ * 侧栏回到原样。
+ */
+
+/* ============ 1. 让位：只停掉原来的白圆 + 红楔 ============ */
+/* 40-construct 的 aside::before（白圆 + 右下黑三角 + 斜纹层）与 ::after（红楔）
+   停掉，换成海报的圆与三角。侧栏 background 里的斜条纹 / 配重块不动，
+   50-plakat 的 КОНТРОЛЬ / № 1924 / ОПЕРАТОР 也全部保留。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true']::before,
+html[data-cv-wedge='on'] [data-observation-sidebar='true']::after {
+  content: none !important;
+}
+/* 海报层 z-index:-1 的前提：侧栏必须是层叠上下文。
+   宿主自带 position:relative + z-index:20，这里再补一层保险。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true'] {
+  isolation: isolate;
+}
+
+/* ============ 2. 海报画布 ============ */
+/* 挂在 aside 里，z-index:-1 落在「侧栏背景之上、内容之下」；
+   底部让出 2.75rem，避开工具区那条 2px 分隔线（否则会横穿白圆）。
+   背景透明 —— 墨柱与斜条纹从下面透出来。 */
+html[data-cv-wedge='on'] .cv-poster {
+  position: absolute;
+  inset: 0 0 2.75rem 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+html[data-cv-wedge='on'] .cv-poster > i {
+  position: absolute;
+  display: block;
+}
+/* 噪点纹理：纸底上用墨点，墨底上反过来用浅点 */
+html[data-cv-wedge='on'] .cv-poster .tex {
+  background-image: radial-gradient(rgba(232, 225, 207, 0.5) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* 大三角：半透明浅色 —— 形状读得出来，斜条纹整栏不断开 */
+html[data-cv-wedge='on'] .cv-poster .p-black {
+  inset: 0;
+  background: rgba(232, 225, 207, 0.07);
+  z-index: 1;
+  clip-path: polygon(70% 0, 100% 0, 100% 100%, 30% 100%);
+}
+html[data-cv-wedge='on'] .cv-poster .p-circle {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: #fbf8dd;
+  right: -12px;
+  bottom: 0;
+  z-index: 2;
+}
+/* 左下三角：压在白圆上，半透明会整个消失 —— 用实心深黑（原主题配重块同色），
+   在白圆上读得出来，在墨底上是一块更深的角 */
+html[data-cv-wedge='on'] .cv-poster .p-bl-tri {
+  left: 46px;
+  bottom: 0;
+  width: 80px;
+  height: 80px;
+  background: #0A0806;
+  z-index: 3;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 主体红色三角形：尖端指向右下，扎到白圆上沿（避开 № 1924 的字带） */
+html[data-cv-wedge='on'] .cv-poster .p-red {
+  bottom: 186px;
+  left: 14px;
+  width: 150px;
+  height: 118px;
+  background: var(--cv-wedge, #d93724);
+  z-index: 4;
+  clip-path: polygon(15% 0, 95% 85%, 0 25%);
+}
+
+/* 中间纹理图形：点阵灰块骑在纸/墨交界上（原稿里它也是压着黑块边缘） */
+html[data-cv-wedge='on'] .cv-poster .p-gray-poly {
+  bottom: 270px;
+  left: 84px;
+  width: 70px;
+  height: 70px;
+  z-index: 3;
+  clip-path: polygon(50% 0, 100% 45%, 10% 100%, 0 20%);
+}
+html[data-cv-wedge='on'] .cv-poster .p-gray-bar {
+  bottom: 148px;
+  left: 70px;
+  width: 16px;
+  height: 40px;
+  z-index: 3;
+}
+
+/* 小型几何细节 */
+html[data-cv-wedge='on'] .cv-poster .p-arrow {
+  bottom: 276px;
+  left: 116px;
+  width: 52px;
+  height: 12px;
+  background: var(--cv-wedge, #d93724);
+  z-index: 5;
+  clip-path: polygon(0 20%, 70% 20%, 100% 50%, 70% 80%, 0 80%);
+}
+html[data-cv-wedge='on'] .cv-poster .p-red-tri {
+  bottom: 250px;
+  right: 14px;
+  width: 60px;
+  height: 16px;
+  background: var(--cv-wedge, #d93724);
+  z-index: 5;
+  clip-path: polygon(0 50%, 100% 0, 80% 100%);
+}
+/* 原稿是「黑条 + 红下划」。这条压在白圆上，所以保持墨色（压墨底会看不见，
+   但它本来就落在圆里） */
+html[data-cv-wedge='on'] .cv-poster .p-black-bar {
+  bottom: 149px;
+  left: 112px;
+  width: 46px;
+  height: 5px;
+  background: #0c1117;
+  z-index: 5;
+  box-shadow: 0 6px 0 var(--cv-wedge);
+}
+html[data-cv-wedge='on'] .cv-poster .p-dot {
+  bottom: 312px;
+  right: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cv-side-ink);
+  z-index: 3;
+}
+
+/* 左侧横线组（原稿是红线 + 黑线 + 红竖块 + 三个红短划） */
+html[data-cv-wedge='on'] .cv-poster .p-lines {
+  position: absolute;
+  bottom: 138px;
+  left: 16px;
+  z-index: 5;
+}
+html[data-cv-wedge='on'] .cv-poster .p-lines i { display: block; }
+html[data-cv-wedge='on'] .cv-poster .p-lines .l-red { width: 56px; height: 4px; background: var(--cv-wedge); }
+html[data-cv-wedge='on'] .cv-poster .p-lines .l-black { width: 56px; height: 2px; background: var(--cv-side-ink); margin-top: 2px; }
+html[data-cv-wedge='on'] .cv-poster .p-lines .l-vert { width: 10px; height: 18px; background: var(--cv-wedge); margin: 2px 0 0 22px; }
+html[data-cv-wedge='on'] .cv-poster .p-lines .d1,
+html[data-cv-wedge='on'] .cv-poster .p-lines .d2,
+html[data-cv-wedge='on'] .cv-poster .p-lines .d3 {
+  position: absolute;
+  width: 8px;
+  height: 3px;
+  background: var(--cv-wedge);
+  left: 66px;
+}
+html[data-cv-wedge='on'] .cv-poster .p-lines .d1 { top: 12px; }
+html[data-cv-wedge='on'] .cv-poster .p-lines .d2 { top: 18px; }
+html[data-cv-wedge='on'] .cv-poster .p-lines .d3 { top: 24px; }
+
+/* 右上细节：斜白线 + 横白线 + H 标志
+   （原稿在顶部右上，但侧栏顶部是菜单项 —— 下移到会话列表右侧） */
+html[data-cv-wedge='on'] .cv-poster .p-topright {
+  position: absolute;
+  bottom: 392px;
+  right: 8px;
+  width: 64px;
+  height: 52px;
+  z-index: 3;
+}
+html[data-cv-wedge='on'] .cv-poster .p-topright i {
+  position: absolute;
+  display: block;
+  height: 3px;
+  background: var(--cv-side-ink);
+}
+html[data-cv-wedge='on'] .cv-poster .p-topright .w1 { width: 34px; top: 8px; left: 0; transform: rotate(-30deg); }
+html[data-cv-wedge='on'] .cv-poster .p-topright .w2 { width: 22px; top: 14px; left: 22px; transform: rotate(-30deg); }
+html[data-cv-wedge='on'] .cv-poster .p-topright .w3 { width: 20px; top: 24px; left: 34px; }
+html[data-cv-wedge='on'] .cv-poster .p-topright .w4 { width: 14px; top: 32px; left: 48px; }
+html[data-cv-wedge='on'] .cv-poster .p-topright .hmark {
+  width: 10px;
+  height: 7px;
+  top: 4px;
+  left: 20px;
+  background: none;
+  border-left: 2px solid var(--cv-wedge);
+  border-right: 2px solid var(--cv-wedge);
+}
+html[data-cv-wedge='on'] .cv-poster .p-topright .hmark::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 6px;
+  height: 2px;
+  background: var(--cv-wedge);
+}
+
+/* 底部左侧两条白色斜线（压在左下三角上） */
+html[data-cv-wedge='on'] .cv-poster .p-slashes {
+  position: absolute;
+  bottom: 12px;
+  left: 80px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+html[data-cv-wedge='on'] .cv-poster .p-slashes i {
+  display: block;
+  width: 4px;
+  height: 16px;
+  background: var(--cv-side-ink);
+  transform: rotate(20deg);
+}
+
+/* 右下角纹理框：网点压淡，否则 9px 的字会被点阵吃掉 */
+html[data-cv-wedge='on'] .cv-poster .p-box {
+  position: absolute;
+  bottom: 22px;
+  right: 10px;
+  width: 76px;
+  height: 16px;
+  z-index: 3;
+  background: #fbf8dd;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #0c1117;
+}
+html[data-cv-wedge='on'] .cv-poster .p-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(44, 44, 44, 0.45) 0.7px, transparent 0.8px);
+  background-size: 2px 2px;
+}
+
+/* 文字排版 —— 全部相对底部锚定：真实侧栏高度随窗口变，顶部锚定会随
+   列表长短漂移，底部锚定才能让整组构图始终贴住下沿。
+   原稿的墨字在墨底上会消失，这里统一换成纸白。 */
+html[data-cv-wedge='on'] .cv-poster .p-t {
+  position: absolute;
+  z-index: 10;
+  font-weight: 700;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+html[data-cv-wedge='on'] .cv-poster .p-klinom {
+  bottom: 317px;
+  left: 16px;
+  font-size: 19px;
+  color: var(--cv-side-ink);
+  transform: rotate(32deg);
+  transform-origin: left top;
+  font-family: Arial, sans-serif;
+}
+html[data-cv-wedge='on'] .cv-poster .p-krasnym {
+  bottom: 190px;
+  left: 16px;
+  font-size: 15px;
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--cv-side-ink);
+  transform: rotate(12deg);
+  transform-origin: left top;
+  font-family: Impact, sans-serif;
+}
+html[data-cv-wedge='on'] .cv-poster .p-bey {
+  bottom: 106px;
+  left: 118px;
+  font-size: 28px;
+  color: var(--cv-wedge);
+  transform: rotate(12deg);
+  font-family: Impact, sans-serif;
+}
+/* 竖排 БЕЛЫХ 落在白圆里 → 用墨色（原稿也是墨字） */
+html[data-cv-wedge='on'] .cv-poster .p-belykh {
+  right: 5px;
+  bottom: 62px;
+  font-size: 9px;
+  color: #0c1117;
+  transform: rotate(-90deg);
+  transform-origin: right bottom;
+  letter-spacing: 2px;
+}
+
+/* ============ 3. 折叠态（图标轨） ============ */
+/* 只留三件套：大三角 + 白圆 + 红三角；细节在 3.25rem 宽里只会糊成像素点。 */
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-black {
+  clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%);
+}
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-circle {
+  width: 40px;
+  height: 40px;
+  right: -8px;
+  bottom: 18px;
+}
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-red {
+  top: auto;
+  bottom: 64px;
+  left: -6px;
+  width: 44px;
+  height: 34px;
+}
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-gray-poly,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-gray-bar,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-arrow,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-red-tri,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-black-bar,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-dot,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-bl-tri,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-lines,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-topright,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-slashes,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-box,
+html[data-cv-wedge='on'] [data-observation-sidebar='true'][data-collapsed='true'] .cv-poster .p-t {
+  display: none;
+}
+
+/* ============ 4. 窄屏收敛 ============ */
+/* 窄屏（<720px）下侧栏更窄，构图会压到文字 —— 与 50-plakat 的窄屏收敛一致。 */
+@media (max-width: 719px) {
+  html[data-cv-wedge='on'] .cv-poster .p-gray-poly,
+  html[data-cv-wedge='on'] .cv-poster .p-gray-bar,
+  html[data-cv-wedge='on'] .cv-poster .p-arrow,
+  html[data-cv-wedge='on'] .cv-poster .p-red-tri,
+  html[data-cv-wedge='on'] .cv-poster .p-black-bar,
+  html[data-cv-wedge='on'] .cv-poster .p-dot,
+  html[data-cv-wedge='on'] .cv-poster .p-lines,
+  html[data-cv-wedge='on'] .cv-poster .p-topright,
+  html[data-cv-wedge='on'] .cv-poster .p-slashes,
+  html[data-cv-wedge='on'] .cv-poster .p-box,
+  html[data-cv-wedge='on'] .cv-poster .p-t {
+    display: none;
+  }
+}
+
+/* ============ 5. 关掉「红楔构图」时整层让位 ============ */
+/* 脚本只在主题选中时插节点；wedge=off 时样式全部不匹配，但节点里的俄文
+   会以无样式纯文本露出来 —— 这里显式藏掉。 */
+html[data-cv-wedge='off'] .cv-poster {
+  display: none !important;
+}

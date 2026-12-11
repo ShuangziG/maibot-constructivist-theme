@@ -10,6 +10,10 @@
 左侧墨柱压住全页，主区右上红楔切入，看板模块带 `№ 01` 编号，
 页栏右侧一枚 `СИСТЕМА · КОНТРОЛЬ` 眉标。
 
+侧栏底部压着一整幅构成主义海报：大黑三角、白圆、红楔、点阵灰块，
+以及 `КЛИНОМ · КРАСНЫМ · БЕЙ · БЕЛЫХ` 四处俄文。空态不是一行灰字，
+而是一枚楔形构图；图表的柱是斜切的红黑交替；看板有完整的版心骨架。
+
 <a href="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png"><img src="https://raw.githubusercontent.com/ShuangziG/maibot-constructivist-theme/main/docs/images/webui-home.png" width="880" alt="构成主义主题下的 MaiBot WebUI 首页"></a>
 
 ## 安装

@@ -133,20 +133,18 @@ def _color_block(c: dict[str, str], wedge: str, *, light: bool) -> str:
     # primary 语义 = 可读的品牌色。宿主大量用 text-primary 渲染文字/图标，
     # 红压纸只有 3.3:1，所以 primary 恒取墨；红只做填充。
     primary = ink
-    charts = (
-        f"--color-chart-1:{hex_to_hsl(wedge)} !important;"
-        + "".join(
-            f"--color-chart-{i + 2}:{hex_to_hsl(CHART_INK[i + 1])} !important;"
-            for i in range(4)
-        )
-        if light
-        else (
-            f"--color-chart-1:{hex_to_hsl(wedge)} !important;"
-            f"--color-chart-2:{hex_to_hsl(ink)} !important;"
-            f"--color-chart-3:{hex_to_hsl(ink2)} !important;"
-            f"--color-chart-4:{hex_to_hsl(paper2)} !important;"
-            f"--color-chart-5:{hex_to_hsl(ink2)} !important;"
-        )
+    # 图表序列：**两色交替**，不再全墨。
+    # 概念图里的柱条就是「黑红交替」，两组序列（如输入/输出）必须一眼分得开。
+    #   序号 1 = 楔红（主序列）
+    #   序号 2 = 墨（次序列）——深色模式下墨是米白，与深底对比足够
+    #   序号 3~5 = 墨/红的中间调，只在多序列图表里出现
+    # 关键修正：浅色与深色都从 ink 取，而不是写死 CHART_INK（#15120F）。
+    # 旧实现深色模式仍塞浅色墨阶，柱体压在深底上几乎看不见。
+    # 第 4 席需要「比墨浅、比纸深」的中间调；深色下用 ink2 更稳
+    chart_series = [wedge, ink, ink2, (paper2 if light else ink2), ink]
+    charts = "".join(
+        f"--color-chart-{i + 1}:{hex_to_hsl(val)} !important;"
+        for i, val in enumerate(chart_series)
     )
     return (
         f"--color-background:{hex_to_hsl(paper)} !important;"
@@ -172,6 +170,7 @@ def _color_block(c: dict[str, str], wedge: str, *, light: bool) -> str:
         f"--color-ring:{hex_to_hsl(wedge)} !important;"
         + charts
         # 看板层
+        # 看板图表两色：1=楔红 2=墨（同上，深色下 ink 是米白，不会和深底糊在一起）
         + f"--board-chart-1:{hex_to_hsl(wedge)} !important;"
         f"--board-chart-2:{hex_to_hsl(ink)} !important;"
         f"--board-chart-grid:{hex_to_hsl(paper2)} !important;"

@@ -152,7 +152,7 @@ progress {
 }
 /* 状态灯：圆是构成主义的第二个母题，灯保留正圆 */
 [data-status-dot='true'],
-[data-observation-status-dot='true'] {
+[data-observation-mode-lamp='true'] {
   border-radius: 50% !important;
 }
 /* 图片：直角（头像已在 00-shell 单独放行） */
